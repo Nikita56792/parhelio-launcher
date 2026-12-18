@@ -1,0 +1,1051 @@
+export type Locale = "ru" | "en" | "de" | "fr" | "es" | "ja";
+
+export const LOCALE_STORAGE_KEY = "parhelio-launcher-lang";
+
+export const LOCALE_OPTIONS: ReadonlyArray<{
+  code: Locale;
+  short: string;
+  label: string;
+}> = [
+  { code: "ru", short: "RU", label: "Русский" },
+  { code: "en", short: "EN", label: "English" },
+  { code: "de", short: "DE", label: "Deutsch" },
+  { code: "fr", short: "FR", label: "Français" },
+  { code: "es", short: "ES", label: "Español" },
+  { code: "ja", short: "JA", label: "日本語" },
+];
+
+export interface LauncherStrings {
+  // Topbar
+  brandSub: string;
+  browserPreview: string;
+  switchToDark: string;
+  switchToLight: string;
+  toggleThemeAria: string;
+  languageAria: string;
+
+  // Catalog
+  libraryEyebrow: string;
+  libraryHeading: string;
+  filterAria: string;
+  filterAll: string;
+  filterReady: string;
+  filterWip: string;
+  searchPlaceholder: string;
+  searchAria: string;
+  clearSearchAria: string;
+  refreshCatalog: string;
+  catalogRefreshFailed: string;
+  noSearchResults: (query: string) => string;
+
+  // Game card
+  copyTitleIdHint: string;
+  packageFormatAria: string;
+  formatWuhb: string;
+  formatWup: string;
+  wupOnlyCfwNote: string;
+  wipNoFiles: string;
+  inQueue: string;
+  downloaded: string;
+  addToQueue: string;
+  installNow: string;
+  installNowHint: string;
+
+  // Target panel
+  targetPanelTitle: string;
+  refreshDrives: string;
+  refreshDrivesHint: string;
+  tabSdAuto: string;
+  tabFolder: string;
+  folderTitle: string;
+  decryptOption: string;
+  folderExplain: string;
+  decryptExplain: string;
+  emptyDrivesSubTauri: string;
+  downloadAndDecrypt: string;
+  phaseDecrypting: string;
+  decryptComplete: string;
+  decryptWupOnly: string;
+  emptyDrivesTitleTauri: string;
+  emptyDrivesTitleBrowser: string;
+  emptyDrivesSubBrowser: string;
+  wiiuSdBadge: string;
+  freeLabel: (free: string) => string;
+  ofTotalLabel: (total: string) => string;
+  installGamePlaceholder: string;
+  openSd: string;
+  ejectSd: string;
+  ejectSdHint: string;
+  ejectNotRemovableHint: string;
+  changeFolder: string;
+  chooseFolder: string;
+  openInFileManager: string;
+  folderNotSelected: string;
+
+  // Queue & transfer
+  queuePanelTitle: string;
+  clearQueue: string;
+  emptyQueuePrefix: string;
+  emptyQueueAction: string;
+  removeFromQueueAria: (title: string) => string;
+  totalSize: string;
+  insufficientSpaceAlert: string;
+  tightSpaceAlert: string;
+
+  // Transfer phases & metrics
+  phaseConnecting: string;
+  phaseDownloadingStreams: (streams: number) => string;
+  phaseDownloadingSingle: string;
+  phaseExtracting: string;
+  phaseCopying: string;
+  phaseVerifying: string;
+  phaseDone: string;
+  phaseCancelled: string;
+  phaseError: string;
+  phaseProcessing: string;
+  filesProgress: (current: number, total: number) => string;
+  statusDone: string;
+  openFolder: string;
+  safeEjectSd: string;
+  cancelInstall: string;
+  installToSd: string;
+  installToFolder: string;
+
+  // Footer & support
+  backToLauncherPage: string;
+  supportLabel: string;
+
+  // Toasts & summaries
+  toastDrivesFailed: string;
+  toastOpenFolderDesktopOnly: (path: string) => string;
+  toastOpenFolderFailed: (err: string) => string;
+  toastFolderPickerDesktopOnly: string;
+  toastFolderPickerFailed: (err: string) => string;
+  toastEjectDesktopOnly: string;
+  toastFinishBeforeEject: string;
+  toastEjected: (name: string) => string;
+  toastEjectFailed: (err: string) => string;
+  toastInstallDesktopOnly: string;
+  toastSelectTargetFirst: string;
+  toastInsufficientSpace: string;
+  toastAddedBrowserOnly: string;
+  toastAddedSelectTarget: string;
+  toastExternalLinkFailed: string;
+  toastInstallCancelled: string;
+  toastInstallError: string;
+  closeNotificationAria: string;
+
+  // Completion modal
+  modalTitle: string;
+  modalSummary: (count: number) => string;
+  modalSupportText: string;
+  modalClose: string;
+
+  // Units
+  byteUnits: [string, string, string, string, string];
+  speedMbUnit: string;
+  speedKbUnit: string;
+  hourShort: string;
+  minShort: string;
+}
+
+export const TRANSLATIONS: Record<Locale, LauncherStrings> = {
+  ru: {
+    brandSub: "Загрузка портов Wii U",
+    browserPreview: "В браузере",
+    switchToDark: "Переключить на тёмную тему",
+    switchToLight: "Переключить на светлую тему",
+    toggleThemeAria: "Переключить тему",
+    languageAria: "Язык интерфейса",
+
+    libraryEyebrow: "Nintendo Wii U",
+    libraryHeading: "Библиотека портов",
+    filterAria: "Фильтр каталога",
+    filterAll: "Все",
+    filterReady: "Готовые",
+    filterWip: "В разработке",
+    searchPlaceholder: "Поиск по названию или Title ID…",
+    searchAria: "Поиск по названию или Title ID",
+    clearSearchAria: "Очистить поиск",
+    refreshCatalog: "Обновить каталог",
+    catalogRefreshFailed: "Не удалось получить свежий каталог. Показана сохранённая версия.",
+    noSearchResults: (q) => `Ничего не найдено по запросу «${q}»`,
+
+    copyTitleIdHint: "Нажмите, чтобы скопировать Title ID",
+    packageFormatAria: "Формат пакета",
+    formatWuhb: ".wuhb (Aroma)",
+    formatWup: "WUP GX2 (.zip)",
+    wupOnlyCfwNote: "Только WUP · нужен CFW с sigpatches",
+    wipNoFiles: "В разработке · файлов пока нет",
+    inQueue: "В очереди",
+    downloaded: "Загружено",
+    addToQueue: "В очередь",
+    installNow: "Скачать",
+    installNowHint: "Скачать этот пакет сейчас",
+
+    targetPanelTitle: "Куда сохранить",
+    refreshDrives: "Обновить",
+    refreshDrivesHint: "Обновить список подключённых SD-карт",
+    tabSdAuto: "SD-карта",
+    tabFolder: "Выбрать путь",
+    folderTitle: "Выберите папку назначения",
+    decryptOption: "Расшифровать содержимое",
+    folderExplain: "Файлы .wuhb сохраняются здесь, WUP распаковываются в папки игр.",
+    decryptExplain: "Лаунчер выберет формат WUP и сохранит файлы каждой игры в отдельной папке.",
+    emptyDrivesSubTauri: "Вставьте SD-карту Wii U (FAT32) или выберите путь вручную.",
+    downloadAndDecrypt: "Скачать и расшифровать",
+    phaseDecrypting: "Расшифровка и проверка WUP",
+    decryptComplete: "Содержимое расшифровано.",
+    decryptWupOnly: "Расшифровка доступна только для пакетов WUP.",
+    emptyDrivesTitleTauri: "SD-карта не обнаружена",
+    emptyDrivesTitleBrowser: "Запись на SD доступна в приложении",
+    emptyDrivesSubBrowser:
+      "В браузере можно выбрать формат пакета и собрать очередь.",
+    wiiuSdBadge: "Wii U SD",
+    freeLabel: (free) => `Свободно ${free}`,
+    ofTotalLabel: (total) => `из ${total}`,
+    installGamePlaceholder: "install/<Игра>/",
+    openSd: "Открыть SD",
+    ejectSd: "Извлечь SD",
+    ejectSdHint: "Безопасно размонтировать и извлечь SD-карту",
+    ejectNotRemovableHint: "Этот том не является съёмным накопителем",
+    changeFolder: "Изменить папку…",
+    chooseFolder: "Выбрать папку…",
+    openInFileManager: "Открыть в проводнике / Finder",
+    folderNotSelected: "Папка пока не выбрана",
+
+    queuePanelTitle: "Очередь",
+    clearQueue: "Очистить",
+    emptyQueuePrefix: "Выберите пакет в библиотеке и нажмите ",
+    emptyQueueAction: "«В очередь»",
+    removeFromQueueAria: (title) => `Удалить ${title} из очереди`,
+    totalSize: "Общий размер",
+    insufficientSpaceAlert:
+      "На SD-карте недостаточно места для выбранных игр.",
+    tightSpaceAlert:
+      "Места впритык: распаковка WUP требует небольшой запас на SD.",
+
+    phaseConnecting: "Подготовка загрузки…",
+    phaseDownloadingStreams: (n) => `Загрузка · ${n} потоков`,
+    phaseDownloadingSingle: "Загрузка файла",
+    phaseExtracting: "Распаковка WUP",
+    phaseCopying: "Копирование .wuhb",
+    phaseVerifying: "Проверка целостности",
+    phaseDone: "Готово",
+    phaseCancelled: "Отменено",
+    phaseError: "Ошибка загрузки",
+    phaseProcessing: "Обработка…",
+    filesProgress: (cur, tot) => `${cur}/${tot} ф.`,
+    statusDone: "Готово",
+    openFolder: "Открыть папку",
+    safeEjectSd: "Безопасно извлечь SD",
+    cancelInstall: "Отменить загрузку",
+    installToSd: "Скачать на SD-карту",
+    installToFolder: "Скачать в папку",
+
+    backToLauncherPage: "К странице лаунчера",
+    supportLabel: "Поддержать проект",
+
+    toastDrivesFailed: "Не удалось получить список дисков",
+    toastOpenFolderDesktopOnly: (path) =>
+      `Открытие папки «${path}» доступно в десктоп-версии`,
+    toastOpenFolderFailed: (err) => `Не удалось открыть папку: ${err}`,
+    toastFolderPickerDesktopOnly:
+      "Системный выбор папки доступен в приложении Parhelio Launcher",
+    toastFolderPickerFailed: (err) => `Ошибка выбора папки: ${err}`,
+    toastEjectDesktopOnly:
+      "Безопасное извлечение SD доступно в десктоп-приложении",
+    toastFinishBeforeEject: "Сначала завершите или отмените загрузку",
+    toastEjected: (name) => `Накопитель «${name}» безопасно извлечён`,
+    toastEjectFailed: (err) => `Не удалось извлечь SD: ${err}`,
+    toastInstallDesktopOnly: "Скачивание доступно в приложении",
+    toastSelectTargetFirst: "Сначала выберите SD-карту или папку назначения",
+    toastInsufficientSpace:
+      "Недостаточно свободного места на выбранной SD-карте",
+    toastAddedBrowserOnly:
+      "Пакет добавлен в очередь. Реальная загрузка и запись на SD работают в десктоп-приложении.",
+    toastAddedSelectTarget:
+      "Пакет добавлен в очередь — выберите SD-карту или папку",
+    toastExternalLinkFailed: "Не удалось открыть ссылку в браузере",
+    toastInstallCancelled: "Загрузка отменена",
+    toastInstallError: "Не удалось загрузить пакет",
+    closeNotificationAria: "Закрыть уведомление",
+
+    modalTitle: "Загрузка завершена",
+    modalSummary: (count) => {
+      const form = new Intl.PluralRules("ru").select(count);
+      if (form === "one") return `Загружен ${count} пакет.`;
+      return `Загружено ${count} ${form === "few" ? "пакета" : "пакетов"}.`;
+    },
+    modalSupportText:
+      "Проект развивается независимо. Поддержать на кофе и серверы:",
+    modalClose: "Закрыть",
+
+    byteUnits: ["Б", "КБ", "МБ", "ГБ", "ТБ"],
+    speedMbUnit: "МБ/с",
+    speedKbUnit: "КБ/с",
+    hourShort: "ч",
+    minShort: "м",
+  },
+
+  en: {
+    brandSub: "Wii U downloads",
+    browserPreview: "Web Preview",
+    switchToDark: "Switch to dark theme",
+    switchToLight: "Switch to light theme",
+    toggleThemeAria: "Toggle theme",
+    languageAria: "Interface language",
+
+    libraryEyebrow: "Nintendo Wii U",
+    libraryHeading: "Port Library",
+    filterAria: "Catalog filter",
+    filterAll: "All",
+    filterReady: "Ready",
+    filterWip: "In Progress",
+    searchPlaceholder: "Search by title or Title ID…",
+    searchAria: "Search by title or Title ID",
+    clearSearchAria: "Clear search",
+    refreshCatalog: "Refresh catalog",
+    catalogRefreshFailed: "Could not update the catalog. Showing the saved version.",
+    noSearchResults: (q) => `No results for “${q}”`,
+
+    copyTitleIdHint: "Click to copy Title ID",
+    packageFormatAria: "Package format",
+    formatWuhb: ".wuhb (Aroma)",
+    formatWup: "WUP GX2 (.zip)",
+    wupOnlyCfwNote: "WUP only · requires CFW with sigpatches",
+    wipNoFiles: "In development · no files yet",
+    inQueue: "Queued",
+    downloaded: "Downloaded",
+    addToQueue: "Add to Queue",
+    installNow: "Download",
+    installNowHint: "Download this package now",
+
+    targetPanelTitle: "Save to",
+    refreshDrives: "Refresh",
+    refreshDrivesHint: "Refresh connected SD cards",
+    tabSdAuto: "SD Card",
+    tabFolder: "Custom path",
+    folderTitle: "Choose a destination folder",
+    decryptOption: "Decrypt contents",
+    folderExplain: "Save .wuhb files here and extract each WUP to its own game folder.",
+    decryptExplain: "The launcher selects WUP and saves each game’s files in a separate folder.",
+    emptyDrivesSubTauri: "Insert a Wii U SD card (FAT32) or choose a custom path.",
+    downloadAndDecrypt: "Download and decrypt",
+    phaseDecrypting: "Decrypting and verifying WUP",
+    decryptComplete: "Contents decrypted.",
+    decryptWupOnly: "Only WUP packages can be decrypted.",
+    emptyDrivesTitleTauri: "No SD card detected",
+    emptyDrivesTitleBrowser: "SD card writing requires desktop app",
+    emptyDrivesSubBrowser:
+      "In browser preview you can pick formats and assemble a queue.",
+    wiiuSdBadge: "Wii U SD",
+    freeLabel: (free) => `${free} free`,
+    ofTotalLabel: (total) => `of ${total}`,
+    installGamePlaceholder: "install/<Game>/",
+    openSd: "Open SD",
+    ejectSd: "Eject SD",
+    ejectSdHint: "Safely unmount and eject SD card",
+    ejectNotRemovableHint: "This volume is not a removable drive",
+    changeFolder: "Change folder…",
+    chooseFolder: "Choose folder…",
+    openInFileManager: "Open in File Manager",
+    folderNotSelected: "No folder selected yet",
+
+    queuePanelTitle: "Queue",
+    clearQueue: "Clear",
+    emptyQueuePrefix: "Choose a package in the library and click ",
+    emptyQueueAction: "“Add to Queue”",
+    removeFromQueueAria: (title) => `Remove ${title} from queue`,
+    totalSize: "Total size",
+    insufficientSpaceAlert:
+      "Not enough free space on the selected SD card for these games.",
+    tightSpaceAlert:
+      "Space is tight: WUP extraction requires a small free margin on the SD card.",
+
+    phaseConnecting: "Preparing download…",
+    phaseDownloadingStreams: (n) => `Downloading · ${n} streams`,
+    phaseDownloadingSingle: "Downloading file",
+    phaseExtracting: "Extracting WUP",
+    phaseCopying: "Copying .wuhb",
+    phaseVerifying: "Verifying files",
+    phaseDone: "Done",
+    phaseCancelled: "Cancelled",
+    phaseError: "Download failed",
+    phaseProcessing: "Processing…",
+    filesProgress: (cur, tot) => `${cur}/${tot} files`,
+    statusDone: "Done",
+    openFolder: "Open Folder",
+    safeEjectSd: "Safely Eject SD",
+    cancelInstall: "Cancel download",
+    installToSd: "Download to SD card",
+    installToFolder: "Download to folder",
+
+    backToLauncherPage: "Back to Launcher Page",
+    supportLabel: "Support the project",
+
+    toastDrivesFailed: "Failed to list connected drives",
+    toastOpenFolderDesktopOnly: (path) =>
+      `Opening “${path}” is available in the desktop app`,
+    toastOpenFolderFailed: (err) => `Failed to open folder: ${err}`,
+    toastFolderPickerDesktopOnly:
+      "Native folder picker is available in the desktop Parhelio Launcher",
+    toastFolderPickerFailed: (err) => `Failed to select folder: ${err}`,
+    toastEjectDesktopOnly: "Safe SD eject is available in the desktop app",
+    toastFinishBeforeEject: "Finish or cancel the download first",
+    toastEjected: (name) => `Drive “${name}” safely ejected`,
+    toastEjectFailed: (err) => `Failed to eject SD: ${err}`,
+    toastInstallDesktopOnly: "Downloads are available in the desktop app",
+    toastSelectTargetFirst: "Select an SD card or destination folder first",
+    toastInsufficientSpace: "Not enough free space on the selected SD card",
+    toastAddedBrowserOnly:
+      "Added to queue. Real downloads and SD writing require the desktop app.",
+    toastAddedSelectTarget: "Added to queue — select an SD card or folder",
+    toastExternalLinkFailed: "Failed to open link in browser",
+    toastInstallCancelled: "Download cancelled",
+    toastInstallError: "Package download failed",
+    closeNotificationAria: "Close notification",
+
+    modalTitle: "Downloads finished",
+    modalSummary: (count) => count === 1 ? "1 package downloaded." : `${count} packages downloaded.`,
+    modalSupportText:
+      "This project is developed independently. Support coffee and servers:",
+    modalClose: "Close",
+
+    byteUnits: ["B", "KB", "MB", "GB", "TB"],
+    speedMbUnit: "MB/s",
+    speedKbUnit: "KB/s",
+    hourShort: "h",
+    minShort: "m",
+  },
+
+  de: {
+    brandSub: "Wii U-Downloads",
+    browserPreview: "Web-Vorschau",
+    switchToDark: "Zum dunklen Design wechseln",
+    switchToLight: "Zum hellen Design wechseln",
+    toggleThemeAria: "Design wechseln",
+    languageAria: "Oberflächensprache",
+
+    libraryEyebrow: "Nintendo Wii U",
+    libraryHeading: "Port-Bibliothek",
+    filterAria: "Katalogfilter",
+    filterAll: "Alle",
+    filterReady: "Fertig",
+    filterWip: "In Arbeit",
+    searchPlaceholder: "Nach Titel oder Title ID suchen…",
+    searchAria: "Nach Titel oder Title ID suchen",
+    clearSearchAria: "Suche leeren",
+    refreshCatalog: "Katalog aktualisieren",
+    catalogRefreshFailed: "Der Katalog konnte nicht aktualisiert werden. Die gespeicherte Version wird angezeigt.",
+    noSearchResults: (q) => `Keine Treffer für „${q}“`,
+
+    copyTitleIdHint: "Klicken, um die Title ID zu kopieren",
+    packageFormatAria: "Paketformat",
+    formatWuhb: ".wuhb (Aroma)",
+    formatWup: "WUP GX2 (.zip)",
+    wupOnlyCfwNote: "Nur WUP · erfordert CFW mit Sigpatches",
+    wipNoFiles: "In Entwicklung · noch keine Dateien",
+    inQueue: "In Warteschlange",
+    downloaded: "Heruntergeladen",
+    addToQueue: "In Warteschlange",
+    installNow: "Herunterladen",
+    installNowHint: "Dieses Paket jetzt herunterladen",
+
+    targetPanelTitle: "Speicherort",
+    refreshDrives: "Aktualisieren",
+    refreshDrivesHint: "Verbundene SD-Karten aktualisieren",
+    tabSdAuto: "SD-Karte",
+    tabFolder: "Pfad wählen",
+    folderTitle: "Zielordner auswählen",
+    decryptOption: "Inhalt entschlüsseln",
+    folderExplain: ".wuhb-Dateien landen hier, WUPs in eigenen Spielordnern.",
+    decryptExplain: "Der Launcher wählt WUP und speichert jedes Spiel in einem eigenen Ordner.",
+    emptyDrivesSubTauri: "Lege eine Wii U-SD-Karte (FAT32) ein oder wähle einen Pfad.",
+    downloadAndDecrypt: "Herunterladen und entschlüsseln",
+    phaseDecrypting: "WUP entschlüsseln und prüfen",
+    decryptComplete: "Inhalt entschlüsselt.",
+    decryptWupOnly: "Nur WUP-Pakete können entschlüsselt werden.",
+    emptyDrivesTitleTauri: "Keine SD-Karte erkannt",
+    emptyDrivesTitleBrowser: "SD-Schreibzugriff nur in der Desktop-App",
+    emptyDrivesSubBrowser:
+      "In der Browser-Vorschau kannst du Formate wählen und eine Warteschlange zusammenstellen.",
+    wiiuSdBadge: "Wii U SD",
+    freeLabel: (free) => `${free} frei`,
+    ofTotalLabel: (total) => `von ${total}`,
+    installGamePlaceholder: "install/<Spiel>/",
+    openSd: "SD öffnen",
+    ejectSd: "SD auswerfen",
+    ejectSdHint: "SD-Karte sicher aushängen und auswerfen",
+    ejectNotRemovableHint: "Dieses Laufwerk ist kein Wechseldatenträger",
+    changeFolder: "Ordner ändern…",
+    chooseFolder: "Ordner wählen…",
+    openInFileManager: "Im Dateimanager öffnen",
+    folderNotSelected: "Noch kein Ordner gewählt",
+
+    queuePanelTitle: "Warteschlange",
+    clearQueue: "Leeren",
+    emptyQueuePrefix: "Wähle ein Paket in der Bibliothek und klicke auf ",
+    emptyQueueAction: "„In Warteschlange“",
+    removeFromQueueAria: (title) => `${title} aus der Warteschlange entfernen`,
+    totalSize: "Gesamtgröße",
+    insufficientSpaceAlert:
+      "Auf der gewählten SD-Karte ist nicht genug Speicherplatz frei.",
+    tightSpaceAlert:
+      "Wenig Speicherplatz: Das Entpacken von WUP benötigt etwas freien Puffer.",
+
+    phaseConnecting: "Download wird vorbereitet…",
+    phaseDownloadingStreams: (n) => `Download · ${n} Streams`,
+    phaseDownloadingSingle: "Datei wird geladen",
+    phaseExtracting: "WUP entpacken",
+    phaseCopying: ".wuhb kopieren",
+    phaseVerifying: "Dateien werden geprüft",
+    phaseDone: "Fertig",
+    phaseCancelled: "Abgebrochen",
+    phaseError: "Download fehlgeschlagen",
+    phaseProcessing: "Verarbeitung…",
+    filesProgress: (cur, tot) => `${cur}/${tot} Dat.`,
+    statusDone: "Fertig",
+    openFolder: "Ordner öffnen",
+    safeEjectSd: "SD sicher auswerfen",
+    cancelInstall: "Download abbrechen",
+    installToSd: "Auf SD-Karte laden",
+    installToFolder: "In Ordner laden",
+
+    backToLauncherPage: "Zur Launcher-Seite",
+    supportLabel: "Projekt unterstützen",
+
+    toastDrivesFailed: "Laufwerksliste konnte nicht geladen werden",
+    toastOpenFolderDesktopOnly: (path) =>
+      `Ordner „${path}“ kann nur in der Desktop-App geöffnet werden`,
+    toastOpenFolderFailed: (err) => `Ordner konnte nicht geöffnet werden: ${err}`,
+    toastFolderPickerDesktopOnly:
+      "Die Ordnerauswahl ist in der Desktop-App Parhelio Launcher verfügbar",
+    toastFolderPickerFailed: (err) => `Fehler bei der Ordnerauswahl: ${err}`,
+    toastEjectDesktopOnly:
+      "Sicheres Auswerfen ist in der Desktop-App verfügbar",
+    toastFinishBeforeEject: "Download zuerst abschließen oder abbrechen",
+    toastEjected: (name) => `Laufwerk „${name}“ sicher ausgeworfen`,
+    toastEjectFailed: (err) => `Auswerfen fehlgeschlagen: ${err}`,
+    toastInstallDesktopOnly: "Downloads sind in der Desktop-App verfügbar",
+    toastSelectTargetFirst:
+      "Bitte zuerst eine SD-Karte oder einen Zielordner wählen",
+    toastInsufficientSpace: "Nicht genug freier Speicher auf der SD-Karte",
+    toastAddedBrowserOnly:
+      "Zur Warteschlange hinzugefügt. Echte Downloads laufen in der Desktop-App.",
+    toastAddedSelectTarget:
+      "Zur Warteschlange hinzugefügt — wähle eine SD-Karte oder einen Ordner",
+    toastExternalLinkFailed: "Link konnte nicht im Browser geöffnet werden",
+    toastInstallCancelled: "Download abgebrochen",
+    toastInstallError: "Paketdownload fehlgeschlagen",
+    closeNotificationAria: "Benachrichtigung schließen",
+
+    modalTitle: "Download abgeschlossen",
+    modalSummary: (count) => count === 1 ? "1 Paket heruntergeladen." : `${count} Pakete heruntergeladen.`,
+    modalSupportText:
+      "Dieses Projekt entsteht unabhängig. Kaffee und Server unterstützen:",
+    modalClose: "Schließen",
+
+    byteUnits: ["B", "KB", "MB", "GB", "TB"],
+    speedMbUnit: "MB/s",
+    speedKbUnit: "KB/s",
+    hourShort: "Std",
+    minShort: "Min",
+  },
+
+  fr: {
+    brandSub: "Téléchargements Wii U",
+    browserPreview: "Aperçu web",
+    switchToDark: "Passer au thème sombre",
+    switchToLight: "Passer au thème clair",
+    toggleThemeAria: "Changer de thème",
+    languageAria: "Langue de l’interface",
+
+    libraryEyebrow: "Nintendo Wii U",
+    libraryHeading: "Bibliothèque de ports",
+    filterAria: "Filtre du catalogue",
+    filterAll: "Tous",
+    filterReady: "Prêts",
+    filterWip: "En cours",
+    searchPlaceholder: "Rechercher par titre ou Title ID…",
+    searchAria: "Rechercher par titre ou Title ID",
+    clearSearchAria: "Effacer la recherche",
+    refreshCatalog: "Actualiser le catalogue",
+    catalogRefreshFailed: "Impossible d’actualiser le catalogue. La version enregistrée reste affichée.",
+    noSearchResults: (q) => `Aucun résultat pour « ${q} »`,
+
+    copyTitleIdHint: "Cliquer pour copier le Title ID",
+    packageFormatAria: "Format du paquet",
+    formatWuhb: ".wuhb (Aroma)",
+    formatWup: "WUP GX2 (.zip)",
+    wupOnlyCfwNote: "WUP uniquement · nécessite un CFW avec sigpatches",
+    wipNoFiles: "En développement · aucun fichier pour l’instant",
+    inQueue: "En file",
+    downloaded: "Téléchargé",
+    addToQueue: "Ajouter à la file",
+    installNow: "Télécharger",
+    installNowHint: "Télécharger ce paquet maintenant",
+
+    targetPanelTitle: "Enregistrer dans",
+    refreshDrives: "Actualiser",
+    refreshDrivesHint: "Actualiser les cartes SD connectées",
+    tabSdAuto: "Carte SD",
+    tabFolder: "Choisir un dossier",
+    folderTitle: "Choisir le dossier de destination",
+    decryptOption: "Déchiffrer le contenu",
+    folderExplain: "Les .wuhb sont enregistrés ici, les WUP dans un dossier par jeu.",
+    decryptExplain: "Le lanceur sélectionne le format WUP et crée un dossier par jeu.",
+    emptyDrivesSubTauri: "Insérez une carte SD Wii U (FAT32) ou choisissez un dossier.",
+    downloadAndDecrypt: "Télécharger et déchiffrer",
+    phaseDecrypting: "Déchiffrement et vérification du WUP",
+    decryptComplete: "Contenu déchiffré.",
+    decryptWupOnly: "Seuls les paquets WUP peuvent être déchiffrés.",
+    emptyDrivesTitleTauri: "Aucune carte SD détectée",
+    emptyDrivesTitleBrowser: "L’écriture SD nécessite l’application bureau",
+    emptyDrivesSubBrowser:
+      "Dans l’aperçu web, vous pouvez choisir les formats et préparer une file.",
+    wiiuSdBadge: "Wii U SD",
+    freeLabel: (free) => `${free} libres`,
+    ofTotalLabel: (total) => `sur ${total}`,
+    installGamePlaceholder: "install/<Jeu>/",
+    openSd: "Ouvrir SD",
+    ejectSd: "Éjecter SD",
+    ejectSdHint: "Démonter et éjecter la carte SD en toute sécurité",
+    ejectNotRemovableHint: "Ce volume n’est pas un support amovible",
+    changeFolder: "Changer de dossier…",
+    chooseFolder: "Choisir un dossier…",
+    openInFileManager: "Ouvrir dans le gestionnaire de fichiers",
+    folderNotSelected: "Aucun dossier sélectionné",
+
+    queuePanelTitle: "File d’attente",
+    clearQueue: "Vider",
+    emptyQueuePrefix: "Choisissez un paquet dans la bibliothèque et cliquez sur ",
+    emptyQueueAction: "« Ajouter à la file »",
+    removeFromQueueAria: (title) => `Retirer ${title} de la file`,
+    totalSize: "Taille totale",
+    insufficientSpaceAlert:
+      "Espace libre insuffisant sur la carte SD sélectionnée.",
+    tightSpaceAlert:
+      "Espace juste : l’extraction WUP demande une petite marge libre sur la SD.",
+
+    phaseConnecting: "Préparation du téléchargement…",
+    phaseDownloadingStreams: (n) => `Téléchargement · ${n} flux`,
+    phaseDownloadingSingle: "Téléchargement du fichier",
+    phaseExtracting: "Extraction du WUP",
+    phaseCopying: "Copie du .wuhb",
+    phaseVerifying: "Vérification des fichiers",
+    phaseDone: "Terminé",
+    phaseCancelled: "Annulé",
+    phaseError: "Échec du téléchargement",
+    phaseProcessing: "Traitement…",
+    filesProgress: (cur, tot) => `${cur}/${tot} fich.`,
+    statusDone: "Terminé",
+    openFolder: "Ouvrir le dossier",
+    safeEjectSd: "Éjecter la SD",
+    cancelInstall: "Annuler le téléchargement",
+    installToSd: "Télécharger sur la carte SD",
+    installToFolder: "Télécharger dans le dossier",
+
+    backToLauncherPage: "Retour à la page du launcher",
+    supportLabel: "Soutenir le projet",
+
+    toastDrivesFailed: "Impossible de lister les disques connectés",
+    toastOpenFolderDesktopOnly: (path) =>
+      `L’ouverture de « ${path} » est disponible dans l’application bureau`,
+    toastOpenFolderFailed: (err) => `Impossible d’ouvrir le dossier : ${err}`,
+    toastFolderPickerDesktopOnly:
+      "Le sélecteur de dossier natif est disponible dans l’application bureau",
+    toastFolderPickerFailed: (err) => `Erreur de sélection du dossier : ${err}`,
+    toastEjectDesktopOnly:
+      "L’éjection sécurisée est disponible dans l’application bureau",
+    toastFinishBeforeEject: "Terminez ou annulez d’abord le téléchargement",
+    toastEjected: (name) => `Volume « ${name} » éjecté en toute sécurité`,
+    toastEjectFailed: (err) => `Échec de l’éjection : ${err}`,
+    toastInstallDesktopOnly: "Téléchargement disponible dans l’application",
+    toastSelectTargetFirst:
+      "Sélectionnez d’abord une carte SD ou un dossier de destination",
+    toastInsufficientSpace: "Espace libre insuffisant sur la carte SD",
+    toastAddedBrowserOnly:
+      "Ajouté à la file. Le téléchargement réel fonctionne dans l’application bureau.",
+    toastAddedSelectTarget:
+      "Ajouté à la file — sélectionnez une carte SD ou un dossier",
+    toastExternalLinkFailed: "Impossible d’ouvrir le lien dans le navigateur",
+    toastInstallCancelled: "Téléchargement annulé",
+    toastInstallError: "Échec du téléchargement du paquet",
+    closeNotificationAria: "Fermer la notification",
+
+    modalTitle: "Téléchargements terminés",
+    modalSummary: (count) => count === 1 ? "1 paquet téléchargé." : `${count} paquets téléchargés.`,
+    modalSupportText:
+      "Projet développé indépendamment. Soutenir le café et les serveurs :",
+    modalClose: "Fermer",
+
+    byteUnits: ["o", "Ko", "Mo", "Go", "To"],
+    speedMbUnit: "Mo/s",
+    speedKbUnit: "Ko/s",
+    hourShort: "h",
+    minShort: "min",
+  },
+
+  es: {
+    brandSub: "Descargas de Wii U",
+    browserPreview: "Vista web",
+    switchToDark: "Cambiar a tema oscuro",
+    switchToLight: "Cambiar a tema claro",
+    toggleThemeAria: "Cambiar tema",
+    languageAria: "Idioma de la interfaz",
+
+    libraryEyebrow: "Nintendo Wii U",
+    libraryHeading: "Biblioteca de ports",
+    filterAria: "Filtro del catálogo",
+    filterAll: "Todos",
+    filterReady: "Listos",
+    filterWip: "En desarrollo",
+    searchPlaceholder: "Buscar por título o Title ID…",
+    searchAria: "Buscar por título o Title ID",
+    clearSearchAria: "Limpiar búsqueda",
+    refreshCatalog: "Actualizar catálogo",
+    catalogRefreshFailed: "No se pudo actualizar el catálogo. Se muestra la versión guardada.",
+    noSearchResults: (q) => `Sin resultados para «${q}»`,
+
+    copyTitleIdHint: "Haz clic para copiar el Title ID",
+    packageFormatAria: "Formato del paquete",
+    formatWuhb: ".wuhb (Aroma)",
+    formatWup: "WUP GX2 (.zip)",
+    wupOnlyCfwNote: "Solo WUP · requiere CFW con sigpatches",
+    wipNoFiles: "En desarrollo · aún sin archivos",
+    inQueue: "En cola",
+    downloaded: "Descargado",
+    addToQueue: "Añadir a la cola",
+    installNow: "Descargar",
+    installNowHint: "Descargar este paquete ahora",
+
+    targetPanelTitle: "Guardar en",
+    refreshDrives: "Actualizar",
+    refreshDrivesHint: "Actualizar tarjetas SD conectadas",
+    tabSdAuto: "Tarjeta SD",
+    tabFolder: "Elegir ruta",
+    folderTitle: "Elige la carpeta de destino",
+    decryptOption: "Descifrar contenido",
+    folderExplain: "Los .wuhb se guardan aquí y cada WUP se extrae en su propia carpeta.",
+    decryptExplain: "El lanzador selecciona el formato WUP y guarda cada juego en su propia carpeta.",
+    emptyDrivesSubTauri: "Inserta una tarjeta SD de Wii U (FAT32) o elige una ruta.",
+    downloadAndDecrypt: "Descargar y descifrar",
+    phaseDecrypting: "Descifrando y verificando el WUP",
+    decryptComplete: "Contenido descifrado.",
+    decryptWupOnly: "Solo se pueden descifrar paquetes WUP.",
+    emptyDrivesTitleTauri: "No se detectó ninguna tarjeta SD",
+    emptyDrivesTitleBrowser: "Escribir en SD requiere la app de escritorio",
+    emptyDrivesSubBrowser:
+      "En la vista web puedes elegir formatos y preparar la cola.",
+    wiiuSdBadge: "Wii U SD",
+    freeLabel: (free) => `${free} libres`,
+    ofTotalLabel: (total) => `de ${total}`,
+    installGamePlaceholder: "install/<Juego>/",
+    openSd: "Abrir SD",
+    ejectSd: "Expulsar SD",
+    ejectSdHint: "Desmontar y expulsar la tarjeta SD con seguridad",
+    ejectNotRemovableHint: "Este volumen no es una unidad extraíble",
+    changeFolder: "Cambiar carpeta…",
+    chooseFolder: "Elegir carpeta…",
+    openInFileManager: "Abrir en el gestor de archivos",
+    folderNotSelected: "Aún no se eligió carpeta",
+
+    queuePanelTitle: "Cola",
+    clearQueue: "Vaciar",
+    emptyQueuePrefix: "Elige un paquete en la biblioteca y pulsa ",
+    emptyQueueAction: "«Añadir a la cola»",
+    removeFromQueueAria: (title) => `Quitar ${title} de la cola`,
+    totalSize: "Tamaño total",
+    insufficientSpaceAlert:
+      "No hay suficiente espacio libre en la tarjeta SD seleccionada.",
+    tightSpaceAlert:
+      "Espacio justo: extraer WUP requiere un pequeño margen libre en la SD.",
+
+    phaseConnecting: "Preparando descarga…",
+    phaseDownloadingStreams: (n) => `Descargando · ${n} flujos`,
+    phaseDownloadingSingle: "Descargando archivo",
+    phaseExtracting: "Extrayendo WUP",
+    phaseCopying: "Copiando .wuhb",
+    phaseVerifying: "Verificando archivos",
+    phaseDone: "Listo",
+    phaseCancelled: "Cancelado",
+    phaseError: "Error de descarga",
+    phaseProcessing: "Procesando…",
+    filesProgress: (cur, tot) => `${cur}/${tot} arch.`,
+    statusDone: "Listo",
+    openFolder: "Abrir carpeta",
+    safeEjectSd: "Expulsar SD con seguridad",
+    cancelInstall: "Cancelar descarga",
+    installToSd: "Descargar en la tarjeta SD",
+    installToFolder: "Descargar en la carpeta",
+
+    backToLauncherPage: "Volver a la página del launcher",
+    supportLabel: "Apoyar el proyecto",
+
+    toastDrivesFailed: "No se pudo obtener la lista de unidades",
+    toastOpenFolderDesktopOnly: (path) =>
+      `Abrir «${path}» está disponible en la aplicación de escritorio`,
+    toastOpenFolderFailed: (err) => `No se pudo abrir la carpeta: ${err}`,
+    toastFolderPickerDesktopOnly:
+      "El selector de carpetas está disponible en Parhelio Launcher de escritorio",
+    toastFolderPickerFailed: (err) => `Error al elegir carpeta: ${err}`,
+    toastEjectDesktopOnly:
+      "La expulsión segura está disponible en la app de escritorio",
+    toastFinishBeforeEject: "Termina o cancela primero la descarga",
+    toastEjected: (name) => `Unidad «${name}» expulsada con seguridad`,
+    toastEjectFailed: (err) => `No se pudo expulsar la SD: ${err}`,
+    toastInstallDesktopOnly: "Las descargas están disponibles en la aplicación",
+    toastSelectTargetFirst:
+      "Selecciona primero una tarjeta SD o carpeta de destino",
+    toastInsufficientSpace: "No hay suficiente espacio libre en la tarjeta SD",
+    toastAddedBrowserOnly:
+      "Añadido a la cola. Las descargas reales funcionan en la app de escritorio.",
+    toastAddedSelectTarget:
+      "Añadido a la cola — elige una tarjeta SD o carpeta",
+    toastExternalLinkFailed: "No se pudo abrir el enlace en el navegador",
+    toastInstallCancelled: "Descarga cancelada",
+    toastInstallError: "No se pudo descargar el paquete",
+    closeNotificationAria: "Cerrar notificación",
+
+    modalTitle: "Descargas finalizadas",
+    modalSummary: (count) => count === 1 ? "1 paquete descargado." : `${count} paquetes descargados.`,
+    modalSupportText:
+      "Proyecto desarrollado de forma independiente. Apoyar café y servidores:",
+    modalClose: "Cerrar",
+
+    byteUnits: ["B", "KB", "MB", "GB", "TB"],
+    speedMbUnit: "MB/s",
+    speedKbUnit: "KB/s",
+    hourShort: "h",
+    minShort: "m",
+  },
+
+  ja: {
+    brandSub: "Wii U ダウンロード",
+    browserPreview: "Webプレビュー",
+    switchToDark: "ダークテーマに切替",
+    switchToLight: "ライトテーマに切替",
+    toggleThemeAria: "テーマ切替",
+    languageAria: "表示言語",
+
+    libraryEyebrow: "Nintendo Wii U",
+    libraryHeading: "ポートライブラリ",
+    filterAria: "カタログフィルター",
+    filterAll: "すべて",
+    filterReady: "利用可能",
+    filterWip: "開発中",
+    searchPlaceholder: "タイトルまたは Title ID で検索…",
+    searchAria: "タイトルまたは Title ID で検索",
+    clearSearchAria: "検索をクリア",
+    refreshCatalog: "カタログを更新",
+    catalogRefreshFailed: "カタログを更新できませんでした。保存済みのバージョンを表示しています。",
+    noSearchResults: (q) => `「${q}」に一致する項目はありません`,
+
+    copyTitleIdHint: "クリックして Title ID をコピー",
+    packageFormatAria: "パッケージ形式",
+    formatWuhb: ".wuhb (Aroma)",
+    formatWup: "WUP GX2 (.zip)",
+    wupOnlyCfwNote: "WUP専用 · sigpatches対応CFWが必要",
+    wipNoFiles: "開発中 · 配布ファイル準備中",
+    inQueue: "キュー済み",
+    downloaded: "ダウンロード済み",
+    addToQueue: "キューに追加",
+    installNow: "ダウンロード",
+    installNowHint: "このパッケージを今すぐダウンロード",
+
+    targetPanelTitle: "保存先",
+    refreshDrives: "更新",
+    refreshDrivesHint: "接続中のSDカード一覧を更新",
+    tabSdAuto: "SDカード",
+    tabFolder: "保存先を指定",
+    folderTitle: "保存先フォルダーを選択",
+    decryptOption: "内容を復号する",
+    folderExplain: ".wuhb はここに保存し、WUP はゲーム別に展開します。",
+    decryptExplain: "WUP 形式を選択し、ゲームごとに別のフォルダーに保存します。",
+    emptyDrivesSubTauri: "Wii U の SD カード（FAT32）を挿入するか、保存先を指定してください。",
+    downloadAndDecrypt: "ダウンロードして復号",
+    phaseDecrypting: "WUPを復号・検証中",
+    decryptComplete: "内容を復号しました。",
+    decryptWupOnly: "復号できるのは WUP パッケージのみです。",
+    emptyDrivesTitleTauri: "SDカードが見つかりません",
+    emptyDrivesTitleBrowser: "SD書き込みはデスクトップ版で利用可能",
+    emptyDrivesSubBrowser:
+      "ブラウザ版では形式の選択とキューの作成を確認できます。",
+    wiiuSdBadge: "Wii U SD",
+    freeLabel: (free) => `空き ${free}`,
+    ofTotalLabel: (total) => `/ ${total}`,
+    installGamePlaceholder: "install/<ゲーム>/",
+    openSd: "SDを開く",
+    ejectSd: "SDを取り出す",
+    ejectSdHint: "SDカードを安全に取り外す",
+    ejectNotRemovableHint: "このボリュームはリムーバブルメディアではありません",
+    changeFolder: "フォルダを変更…",
+    chooseFolder: "フォルダを選択…",
+    openInFileManager: "ファイルマネージャーで開く",
+    folderNotSelected: "フォルダが未選択です",
+
+    queuePanelTitle: "キュー",
+    clearQueue: "クリア",
+    emptyQueuePrefix: "ライブラリからパッケージを選び、",
+    emptyQueueAction: "「キューに追加」を押してください",
+    removeFromQueueAria: (title) => `${title} をキューから削除`,
+    totalSize: "合計サイズ",
+    insufficientSpaceAlert:
+      "選択したSDカードの空き容量が不足しています。",
+    tightSpaceAlert:
+      "空き容量がわずかです：WUPの展開には少し余裕が必要です。",
+
+    phaseConnecting: "ダウンロード準備中…",
+    phaseDownloadingStreams: (n) => `ダウンロード中 · ${n}並列`,
+    phaseDownloadingSingle: "ダウンロード中",
+    phaseExtracting: "WUP を展開中",
+    phaseCopying: ".wuhb をコピー中",
+    phaseVerifying: "整合性を確認中",
+    phaseDone: "完了",
+    phaseCancelled: "キャンセル",
+    phaseError: "ダウンロード失敗",
+    phaseProcessing: "処理中…",
+    filesProgress: (cur, tot) => `${cur}/${tot} 件`,
+    statusDone: "完了",
+    openFolder: "フォルダを開く",
+    safeEjectSd: "SDを安全に取り出す",
+    cancelInstall: "ダウンロードを中止",
+    installToSd: "SD カードにダウンロード",
+    installToFolder: "フォルダーにダウンロード",
+
+    backToLauncherPage: "ランチャーページへ戻る",
+    supportLabel: "プロジェクトを支援",
+
+    toastDrivesFailed: "ドライブ一覧の取得に失敗しました",
+    toastOpenFolderDesktopOnly: (path) =>
+      `「${path}」を開く機能はデスクトップ版で利用できます`,
+    toastOpenFolderFailed: (err) => `フォルダを開けませんでした: ${err}`,
+    toastFolderPickerDesktopOnly:
+      "フォルダ選択はデスクトップ版 Parhelio Launcher で利用できます",
+    toastFolderPickerFailed: (err) => `フォルダ選択エラー: ${err}`,
+    toastEjectDesktopOnly: "安全な取り外しはデスクトップ版で利用できます",
+    toastFinishBeforeEject: "先にダウンロードを完了または中止してください",
+    toastEjected: (name) => `「${name}」を安全に取り外しました`,
+    toastEjectFailed: (err) => `SDの取り外しに失敗しました: ${err}`,
+    toastInstallDesktopOnly: "ダウンロードにはデスクトップアプリが必要です",
+    toastSelectTargetFirst: "先にSDカードまたは保存先フォルダを選択してください",
+    toastInsufficientSpace: "選択したSDカードの空き容量が不足しています",
+    toastAddedBrowserOnly:
+      "キューに追加しました。実際のダウンロードとSD書き込みはデスクトップ版で行えます。",
+    toastAddedSelectTarget:
+      "キューに追加しました — SDカードまたはフォルダを選択してください",
+    toastExternalLinkFailed: "ブラウザでリンクを開けませんでした",
+    toastInstallCancelled: "ダウンロードを中止しました",
+    toastInstallError: "パッケージのダウンロードに失敗しました",
+    closeNotificationAria: "通知を閉じる",
+
+    modalTitle: "ダウンロード完了",
+    modalSummary: (count) => `${count} 件のパッケージをダウンロードしました。`,
+    modalSupportText:
+      "本プロジェクトは個人で開発・運営しています。コーヒー代・サーバー代の支援:",
+    modalClose: "閉じる",
+
+    byteUnits: ["B", "KB", "MB", "GB", "TB"],
+    speedMbUnit: "MB/s",
+    speedKbUnit: "KB/s",
+    hourShort: "時間",
+    minShort: "分",
+  },
+};
+
+function isSupportedLocale(value: string | null): value is Locale {
+  return (
+    value === "ru" ||
+    value === "en" ||
+    value === "de" ||
+    value === "fr" ||
+    value === "es" ||
+    value === "ja"
+  );
+}
+
+function mapLanguageTagToLocale(tag: string): Locale | null {
+  const base = tag.trim().toLowerCase().split(/[-_]/)[0];
+  if (base === "ru" || base === "be" || base === "kk" || base === "uk") {
+    return "ru";
+  }
+  if (base === "de") return "de";
+  if (base === "fr") return "fr";
+  if (base === "es") return "es";
+  if (base === "ja") return "ja";
+  if (base === "en") return "en";
+  return null;
+}
+
+export function detectInitialLocale(): Locale {
+  try {
+    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (isSupportedLocale(saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+
+  if (typeof navigator !== "undefined") {
+    const candidates =
+      Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : navigator.language
+          ? [navigator.language]
+          : [];
+
+    for (const tag of candidates) {
+      const mapped = mapLanguageTagToLocale(tag);
+      if (mapped) return mapped;
+    }
+  }
+
+  return "en";
+}
+
+export function saveLocale(locale: Locale): void {
+  try {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function formatBytes(bytes: number, t: LauncherStrings): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return `0 ${t.byteUnits[0]}`;
+  let value = bytes;
+  let idx = 0;
+  while (value >= 1024 && idx < t.byteUnits.length - 1) {
+    value /= 1024;
+    idx += 1;
+  }
+  const digits = value >= 100 || idx === 0 ? 0 : value >= 10 ? 1 : 2;
+  return `${value.toFixed(digits)} ${t.byteUnits[idx]}`;
+}
+
+export function formatSpeed(bytesPerSec: number, t: LauncherStrings): string {
+  if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) {
+    return `0.0 ${t.speedMbUnit}`;
+  }
+  const mbps = bytesPerSec / (1024 * 1024);
+  if (mbps >= 100) return `${mbps.toFixed(0)} ${t.speedMbUnit}`;
+  if (mbps >= 1) return `${mbps.toFixed(1)} ${t.speedMbUnit}`;
+  const kbps = bytesPerSec / 1024;
+  return `${kbps.toFixed(0)} ${t.speedKbUnit}`;
+}
+
+export function formatEta(
+  seconds: number | null,
+  t: LauncherStrings,
+): string {
+  if (seconds === null || !Number.isFinite(seconds) || seconds < 0) return "—";
+  const total = Math.round(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  if (mins >= 60) {
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    return `${hrs}${t.hourShort} ${String(remMins).padStart(2, "0")}${t.minShort}`;
+  }
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}

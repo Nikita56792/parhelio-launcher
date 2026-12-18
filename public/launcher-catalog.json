@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-16T20:40:00Z",
+  "mirrors": [
+    {
+      "id": "ru",
+      "name": "РФ / СНГ (Cloud.ru)",
+      "region": "RU / CIS",
+      "baseUrl": "https://parhelio-dl.s3.cloud.ru",
+      "pingPath": "/ping.txt"
+    },
+    {
+      "id": "global",
+      "name": "Мир (Cloudflare R2)",
+      "region": "Global CDN",
+      "baseUrl": "https://dl.parhelio.ru",
+      "pingPath": "/ping.txt"
+    }
+  ],
+  "donations": [
+    { "label": "ЮMoney", "url": "https://yoomoney.ru/to/4100119696403242" },
+    { "label": "Boosty", "url": "https://boosty.to/parhelios/donate" }
+  ],
+  "games": [
+    {
+      "id": "minecraft-wiiu",
+      "slug": "minecraft",
+      "title": "Minecraft: Wii U Edition",
+      "subtitle": "DualScreen Co-op · RedHills C++ · 1080p AMD CAS",
+      "version": "Update v688",
+      "titleId": "00050000101D7500",
+      "status": "ready",
+      "statusLabel": "Готов к установке",
+      "accentHex": "#34D399",
+      "coverUrl": "https://parhelio.ru/media/art/minecraft-cover.webp",
+      "summary": "Два независимых экрана (TV 1080p CAS + GamePad 480p), масштабированный тач-UI и раздельный звук AX на Core 2.",
+      "packages": [
+        {
+          "id": "mc-wuhb",
+          "format": "wuhb",
+          "label": "Aroma (.wuhb)",
+          "fileName": "Minecraft.WiiU.wuhb",
+          "sizeBytes": 1510064148,
+          "sizeLabel": "1.41 ГБ",
+          "defaultSubdir": "wiiu/apps",
+          "installHint": "Копируется в sd:/wiiu/apps/Minecraft.WiiU.wuhb"
+        },
+        {
+          "id": "mc-wup",
+          "format": "wup",
+          "label": "WUP Installer (.zip)",
+          "fileName": "Minecraft_WiiU-WUP.zip",
+          "sizeBytes": 1541515992,
+          "sizeLabel": "1.44 ГБ",
+          "defaultSubdir": "install",
+          "wupFolderName": "Minecraft_WiiU",
+          "installHint": "Распаковывается в sd:/install/Minecraft_WiiU/ для WUP Installer GX2"
+        }
+      ]
+    },
+    {
+      "id": "buckshot-roulette",
+      "slug": "buckshot",
+      "title": "Buckshot Roulette",
+      "subtitle": "Build 127 (v55) · Нативный C++20/GX2 + локальный 1v1",
+      "version": "Build 127 v55",
+      "titleId": "000500001337B001",
+      "status": "ready",
+      "statusLabel": "Готов к установке",
+      "accentHex": "#F87171",
+      "coverUrl": "https://parhelio.ru/media/art/buckshot-cover.webp",
+      "summary": "Нативный C++20/WUT рантайм, 28 шейдеров GX2, 720p→1080p AMD CAS, звук AX IMA-ADPCM, локальный 1v1, вибрация VPAD/WPAD и динамик Wii Remote.",
+      "packages": [
+        {
+          "id": "br-wuhb",
+          "format": "wuhb",
+          "label": "Aroma (.wuhb)",
+          "fileName": "BuckshotRoulette.wuhb",
+          "sizeBytes": 318170452,
+          "sizeLabel": "303 МБ",
+          "defaultSubdir": "wiiu/apps",
+          "installHint": "Копируется в sd:/wiiu/apps/BuckshotRoulette.wuhb"
+        },
+        {
+          "id": "br-wup",
+          "format": "wup",
+          "label": "WUP Installer (.zip)",
+          "fileName": "BuckshotRoulette_WiiU-WUP.zip",
+          "sizeBytes": 328673320,
+          "sizeLabel": "313 МБ",
+          "defaultSubdir": "install",
+          "wupFolderName": "BuckshotRoulette_WiiU",
+          "installHint": "Распаковывается в sd:/install/BuckshotRoulette_WiiU/ для WUP Installer GX2"
+        }
+      ]
+    },
+    {
+      "id": "slime-rancher",
+      "slug": "slime",
+      "title": "Slime Rancher",
+      "subtitle": "v45 NoLog · Full-AOT Unity 5.6.5p4 · Core 2 SIMD",
+      "version": "v45 NoLog",
+      "titleId": "0005000021000002",
+      "status": "playable",
+      "statusLabel": "Релиз WUP",
+      "accentHex": "#FB7185",
+      "coverUrl": "https://parhelio.ru/media/art/slime-cover.webp",
+      "summary": "100% Full-AOT (50 736 методов), 4 184 шейдера GX2, WPVS-окклюзия, аппаратный GCADPCM, OnscreenTV-CAS и живая карта 854×480 на GamePad.",
+      "packages": [
+        {
+          "id": "sr-wup",
+          "format": "wup",
+          "label": "WUP Installer (.zip)",
+          "fileName": "SlimeRancher_WiiU_NoLog-WUP.zip",
+          "sizeBytes": 962475312,
+          "sizeLabel": "918 МБ",
+          "defaultSubdir": "install",
+          "wupFolderName": "SlimeRancher_WiiU_NoLog",
+          "installHint": "Распаковывается в sd:/install/SlimeRancher_WiiU_NoLog/ для WUP Installer GX2 (нужен CFW с sigpatches)"
+        }
+      ]
+    },
+    {
+      "id": "animal-crossing-nh",
+      "slug": "acnh",
+      "title": "Animal Crossing: New Horizons",
+      "subtitle": "Switch v1.0.0 → Wii U · PowerPC32 / GX2",
+      "version": "Wave W.10.3-safe",
+      "titleId": "0005000021AC0001",
+      "status": "ready",
+      "statusLabel": "Готов к установке",
+      "accentHex": "#1BB59B",
+      "coverUrl": "https://parhelio.ru/media/art/acnh-cover.webp",
+      "summary": "Все сцены работают на Wii U (18.7–21.8 FPS, 37 мин без вылетов): 13 модулей Cafe OS, 3-ядерный SMP, 2 278 C HLE, 7 459 шейдеров GX2 с FXAA 3.11 и 3 пакета WRFX v2.",
+      "packages": [
+        {
+          "id": "acnh-wup",
+          "format": "wup",
+          "label": "WUP Installer (.zip)",
+          "fileName": "ACNH_WiiU_NoLog-WUP.zip",
+          "sizeBytes": 3802936766,
+          "sizeLabel": "3.54 ГБ",
+          "defaultSubdir": "install",
+          "wupFolderName": "ACNH_WiiU_WUP_NoLog",
+          "installHint": "Распаковывается в sd:/install/ACNH_WiiU_WUP_NoLog/ для WUP Installer GX2 (нужен CFW с sigpatches)"
+        }
+      ]
+    }
+  ]
+}

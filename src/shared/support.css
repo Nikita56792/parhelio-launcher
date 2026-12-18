@@ -1,0 +1,77 @@
+.support-links {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.support-links summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.support-links summary::-webkit-details-marker {
+  display: none;
+}
+.support-links summary:hover,
+.support-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.support-links > div {
+  display: flex;
+  gap: 15px;
+  padding: 7px 0 0 23px;
+}
+.support-links a {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-email {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.contact-email-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.contact-email-trigger:hover {
+  color: var(--violet, #5145ae);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-copy-icon {
+  opacity: 0.6;
+}
+.contact-email-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 7px 0 0 21px;
+}
+.contact-email-hint {
+  font-size: 13px;
+  color: var(--muted, #60616d);
+}
+.contact-email-panel a {
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-email-panel a:hover {
+  color: var(--violet, #5145ae);
+}
