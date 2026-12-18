@@ -1,5 +1,11 @@
 node_modules/
 dist/
+dist-acnh/
+dist-minecraft/
+dist-buckshot/
+dist-slime/
+release-artifacts/
+dmg-stage/
 src-tauri/target/
 src-tauri/gen/
 .DS_Store

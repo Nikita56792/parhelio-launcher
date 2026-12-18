@@ -6,6 +6,9 @@ on:
     tags: ["v*"]
   pull_request:
 
+env:
+  VCPKGRS_DISABLE: "1"
+
 jobs:
   build-and-test:
     runs-on: ubuntu-22.04
@@ -41,5 +44,8 @@ jobs:
       - name: Install frontend dependencies and build
         run: npm ci && npm run build
 
-      - name: Run Rust unit tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Run Rust library unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Check pure-Rust CLI binaries
+        run: cargo check --manifest-path src-tauri/Cargo.toml --no-default-features --features cli-bins --bins

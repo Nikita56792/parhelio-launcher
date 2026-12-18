@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import { Coffee } from "lucide-react";
 import "./support.css";
 
-import catalog from "../../public/launcher-catalog.json";
+import catalog from "../public/launcher-catalog.json";
 
 export interface SupportLink {
   label: string;

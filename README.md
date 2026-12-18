@@ -1,53 +1,75 @@
 # Parhelio Launcher
 
-Cross-platform desktop downloader and SD card installer for Parhelio Wii U homebrew ports, built with **Rust**, **Tauri v2**, and **React 19 / TypeScript**.
+Cross-platform desktop **Bring-Your-Own-Assets (BYOA)** Wii U port builder and SD card installer, built with **Rust**, **Tauri v2**, and **React 19 / TypeScript**.
+
+> **BYOA-Only Architecture:** Parhelio Launcher v1.5.0 contains **zero direct WUP or WUHB game downloads**. Every Wii U package is compiled locally on your computer from your own legally owned retail game copy using clean-room patch packs and open runtime builders.
 
 - **Landing page:** [parhelio.ru/#launcher](https://parhelio.ru/#launcher) · [global.parhelio.ru/#launcher](https://global.parhelio.ru/#launcher)
-- **Documentation:** [RU](https://parhelio.ru/docs/infrastructure/parhelio-launcher/) · [EN](https://global.parhelio.ru/docs/infrastructure/parhelio-launcher/)
+- **GitHub Releases:** [Nikita56792/parhelio-launcher/releases](https://github.com/Nikita56792/parhelio-launcher/releases)
+- **Standalone per-game builders:** [Nikita56792/parhelio-builders](https://github.com/Nikita56792/parhelio-builders)
 
-## Overview (`v1.2.5`)
+## What's New in `v1.5.0`
 
-- **8-stream HTTP Range downloader with bidirectional mirror failover (`src-tauri/src/downloader.rs`, `mirrors.rs`):** splits files ≥ 16 MiB into 8 MiB chunks across up to 8 concurrent streams, probes regional mirrors (`Cloud.ru` / `Cloudflare R2`) by 512 KiB throughput and latency using `Accept-Encoding: identity`, resets consecutive failure counters on every completed chunk, rotates bidirectionally between mirrors on repeated stalls/errors, validates `Content-Range` offsets before disk writes, and clamps active download progress to `<= 99%` until all chunks finish flushing.
-- **Cross-platform SD card detection (`src-tauri/src/drives.rs`):** detects removable FAT32/exFAT volumes on macOS, Windows, and Linux and highlights likely Wii U SD cards (`wiiu/apps/`, `install/`).
-- **Safe installation & optional WUP decryption (`src-tauri/src/installer.rs`, `decrypt.rs`):**
-  - Installs `.wuhb` packages directly to `sd:/wiiu/apps/` and streams `.zip` WUP archives to `sd:/install/<folder>/` with Zip-Slip path sanitization.
-  - Supports direct WUP decryption (`decrypt.rs`: `title.tik` / `title.tmd` parsing, AES-128-CBC content decryption, SHA-1 verification, and FST extraction) into standard `code/`, `content/`, `meta/` directories.
-- **Live catalog sync (`src/catalog.ts`, `src-tauri/src/catalog.rs`):** ships with an embedded fallback catalog (`public/launcher-catalog.json`) and refreshes over HTTPS with schema validation.
-- **Localization & UI (`src/i18n.ts`, `src/App.tsx`):** 6 UI languages (`ru`, `en`, `de`, `fr`, `es`, `ja`), light/dark themes, and install queue management.
+- **100% Bring-Your-Own-Assets (BYOA) Local Pipeline:** Legacy direct game-package downloaders (`downloader.rs`, `installer.rs`) and catalog package URLs (`"packages": []`) have been removed. All supported titles are built locally from your own retail files and streamed directly to a Wii U SD card or output folder.
+- **Keyless Local Builds for Buckshot Roulette & Slime Rancher:**
+  - **Buckshot Roulette (`Build 127 v55`):** Pure-Rust local conversion from your own PC copy (Steam / itch.io, SP or MP) into `.wuhb`, WUP, or unpacked format — **no Wii U Common Key or `otp.bin` required**.
+  - **Slime Rancher (`v45`):** Local HD + GamePad Map build from your own PC copy (Steam, GOG, or Epic) into installable WUP or unpacked format — **no Wii U Common Key or `otp.bin` required**.
+- **Minecraft: Wii U Edition DualScreen Co-op Patching (`Update v688`):** Patches your own retail Wii U Game + Update v688 copy locally into a DualScreen Co-op build (TV 1080p AMD CAS + GamePad 480p, scaled touch UI, split AX audio on Core 2) with `.wuhb`, WUP, or unpacked output.
+- **Animal Crossing: New Horizons Clean-Room Pipeline (`W.10.4-safe-nolog`):** Dedicated 3-step clean-room builder that ingests your own Nintendo Switch v1.0.0 copy (`.xci`, `.nsp`, `.nsz`, `.xcz`, `.nca`, unpacked folder, `.zip`, or `.7z`), downloads and verifies the clean-room runtime kit (`W.10.4-safe-nolog`), and produces an installable Wii U WUP or unpacked package.
+- **Merged `v1.2.5` HTTP & Mirror Failover Engine (`src-tauri/src/mirrors.rs`):** Retains and extends the hardened mirror stack for fetching clean-room patch packs (`.ppack`) and builder kits — bidirectional mirror failover between regional mirrors (`Cloud.ru` / `Cloudflare R2`), 512 KiB throughput + latency probing with `Accept-Encoding: identity`, strict HTTP `Content-Range` validation, SHA-256 verification, and mirror demotion on faults.
+- **SD Card Auto-Detection & Live Progress (`src-tauri/src/drives.rs`):** Automatically detects removable FAT32/exFAT volumes across macOS, Windows, and Linux, highlights likely Wii U SD cards (`wiiu/apps/`, `install/`), reports granular build/pack/write progress, blocks accidental window close during active writes, and supports safe drive ejection.
+- **Headless CLI & Standalone Builders:** Ships with pure-Rust CLI targets (`parhelio-byoa-cli`, `parhelio-minecraft-builder`, `parhelio-buckshot-builder`, `parhelio-slime-builder`, `acnh-wiiu-builder`) and standalone per-game Tauri configurations (also published individually in [Nikita56792/parhelio-builders](https://github.com/Nikita56792/parhelio-builders)).
+- **Localization & Themes (`src/i18n.ts`):** 6 UI languages (`ru`, `en`, `de`, `fr`, `es`, `ja`) with light/dark themes and live HTTPS catalog validation (`public/launcher-catalog.json`).
 
-## Official `v1.2.5` Releases
+## Downloads
 
-Prebuilt binaries are published on [parhelio.ru/#launcher](https://parhelio.ru/#launcher) and [global.parhelio.ru/#launcher](https://global.parhelio.ru/#launcher):
+Prebuilt desktop installers (macOS `.dmg`, Windows `.exe`, Linux `.AppImage` & `.deb`) and `parhelio-byoa-cli` binaries with `SHA256SUMS.txt` are published on:
 
-| Platform | File | Size | SHA-256 |
-| --- | --- | --- | --- |
-| macOS (Apple Silicon) | `Parhelio-Launcher-1.2.5-macos-arm64.dmg` | `4.65 MB` (`4,876,958 B`) | `f08759e2ef7c208384aaad70e674675c6300bf5e8be83ab7521d8e3735fd545d` |
-| Windows (x64) | `Parhelio-Launcher-1.2.5-windows-x64.exe` | `3.72 MB` (`3,902,105 B`) | `9d6ed355e6fb37003442d1036bf77b90dc691f018bd2a777ed22a8389b97362b` |
-| Linux (x64 AppImage) | `Parhelio-Launcher-1.2.5-linux-x64.AppImage` | `79.8 MB` (`83,716,600 B`) | `3476a028f31fc63083ab8a24d52c4577018e369764c5726e83cf473e112493ff` |
+- [GitHub Releases](https://github.com/Nikita56792/parhelio-launcher/releases)
+- [parhelio.ru/#launcher](https://parhelio.ru/#launcher) / [global.parhelio.ru/#launcher](https://global.parhelio.ru/#launcher)
+
+If you prefer a single-game standalone builder app instead of the unified launcher, see [Nikita56792/parhelio-builders](https://github.com/Nikita56792/parhelio-builders).
 
 ## Building from Source
 
 ### Prerequisites
 
 - Node.js 22+ and npm
-- Rust stable toolchain (`rustup`)
+- Rust stable toolchain (`rustup`, MSRV `1.88+`)
 - On Linux (Debian/Ubuntu), Tauri v2 system libraries:
   ```bash
-  sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev pkg-config
+  sudo apt-get install -y \
+    libwebkit2gtk-4.1-dev \
+    libgtk-3-dev \
+    libayatana-appindicator3-dev \
+    librsvg2-dev \
+    libssl-dev \
+    pkg-config
   ```
 
 ### Frontend Build & Rust Unit Tests
 
 ```bash
 npm ci && npm run build
-cargo test --manifest-path src-tauri/Cargo.toml
+cargo test --manifest-path src-tauri/Cargo.toml --lib
+```
+
+### Headless CLI Binaries (Pure Rust, No WebView Required)
+
+```bash
+VCPKGRS_DISABLE=1 cargo build \
+  --manifest-path src-tauri/Cargo.toml \
+  --release \
+  --no-default-features \
+  --features cli-bins \
+  --bins
 ```
 
 ### Local Development & Desktop Bundles
 
 ```bash
 npx tauri dev
-npx tauri build
+VCPKGRS_DISABLE=1 npx tauri build
 ```
 
 ## License
@@ -56,4 +78,4 @@ Licensed under the [MIT License](LICENSE).
 
 ## Disclaimer
 
-This project is an independent homebrew utility and is not affiliated with, endorsed by, or sponsored by Nintendo Co., Ltd. Wii U is a registered trademark of Nintendo Co., Ltd.
+This project is an independent homebrew utility and is not affiliated with, endorsed by, or sponsored by Nintendo Co., Ltd. Wii U and Nintendo Switch are registered trademarks of Nintendo Co., Ltd. No copyrighted game assets are distributed by this repository or its releases; users must supply their own legally obtained copies.

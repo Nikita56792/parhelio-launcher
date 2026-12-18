@@ -2,12 +2,14 @@ name: Release Build
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
+env:
+  VCPKGRS_DISABLE: "1"
+
 concurrency:
-  group: release-${{ github.sha }}
+  group: release-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -73,7 +75,7 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
 
-      - name: Build macOS ARM64 DMG
+      - name: Build macOS ARM64 DMG and CLI
         if: matrix.platform == 'macos-arm64'
         shell: bash
         run: |
@@ -85,17 +87,28 @@ jobs:
           codesign --force --deep --sign - --identifier "ru.parhelio.launcher" "$APP_PATH"
           codesign --verify --deep --strict "$APP_PATH"
 
+          cargo build --manifest-path src-tauri/Cargo.toml --release \
+            --target aarch64-apple-darwin \
+            --no-default-features --features cli-bins \
+            --bin parhelio-byoa-cli
+          CLI_BIN="src-tauri/target/aarch64-apple-darwin/release/parhelio-byoa-cli"
+          test -f "$CLI_BIN"
+
           rm -rf dmg-stage release-artifacts
           mkdir -p dmg-stage release-artifacts
           cp -R "$APP_PATH" "dmg-stage/Parhelio Launcher.app"
           ln -s /Applications "dmg-stage/Applications"
-          OUT_NAME="Parhelio-Launcher-${VERSION}-macos-arm64.dmg"
-          hdiutil create -volname "Parhelio Launcher" -srcfolder dmg-stage -ov -format UDZO "release-artifacts/${OUT_NAME}"
-          (cd release-artifacts && shasum -a 256 "${OUT_NAME}" > "${OUT_NAME}.sha256")
-          ls -lh release-artifacts
-          cat "release-artifacts/${OUT_NAME}.sha256"
+          DMG_NAME="Parhelio-Launcher-${VERSION}-macos-arm64.dmg"
+          hdiutil create -volname "Parhelio Launcher" -srcfolder dmg-stage -ov -format UDZO "release-artifacts/${DMG_NAME}"
 
-      - name: Build Windows x64 NSIS Installer
+          CLI_NAME="parhelio-byoa-cli-${VERSION}-macos-arm64"
+          cp "$CLI_BIN" "release-artifacts/${CLI_NAME}"
+          chmod +x "release-artifacts/${CLI_NAME}"
+          codesign --force --sign - "release-artifacts/${CLI_NAME}"
+
+          ls -lh release-artifacts
+
+      - name: Build Windows x64 NSIS Installer and CLI
         if: matrix.platform == 'windows-x64'
         shell: pwsh
         run: |
@@ -106,16 +119,28 @@ jobs:
           if (-not $exe) {
             throw "NSIS installer not found in $nsisDir"
           }
+
+          cargo build --manifest-path src-tauri/Cargo.toml --release `
+            --target x86_64-pc-windows-msvc `
+            --no-default-features --features cli-bins `
+            --bin parhelio-byoa-cli
+          if ($LASTEXITCODE -ne 0) {
+            throw "cargo build parhelio-byoa-cli failed"
+          }
+          $cliBin = "src-tauri/target/x86_64-pc-windows-msvc/release/parhelio-byoa-cli.exe"
+          if (-not (Test-Path $cliBin)) {
+            throw "CLI binary not found at $cliBin"
+          }
+
           New-Item -ItemType Directory -Force -Path "release-artifacts" | Out-Null
           $outName = "Parhelio-Launcher-$env:VERSION-windows-x64.exe"
-          $outPath = Join-Path "release-artifacts" $outName
-          Copy-Item -Path $exe.FullName -Destination $outPath -Force
-          $hash = (Get-FileHash -Path $outPath -Algorithm SHA256).Hash.ToLower()
-          [System.IO.File]::WriteAllText((Join-Path (Resolve-Path "release-artifacts") "$outName.sha256"), "$hash  $outName`n")
-          Get-ChildItem release-artifacts
-          Get-Content "$outPath.sha256"
+          Copy-Item -Path $exe.FullName -Destination (Join-Path "release-artifacts" $outName) -Force
+          $cliName = "parhelio-byoa-cli-$env:VERSION-windows-x64.exe"
+          Copy-Item -Path $cliBin -Destination (Join-Path "release-artifacts" $cliName) -Force
 
-      - name: Build Linux x64 AppImage
+          Get-ChildItem release-artifacts
+
+      - name: Build Linux x64 AppImage, DEB, and CLI
         if: matrix.platform == 'linux-x64'
         shell: bash
         env:
@@ -123,21 +148,66 @@ jobs:
           NO_STRIP: "true"
         run: |
           set -euo pipefail
-          npx tauri build --target x86_64-unknown-linux-gnu --bundles appimage
+          npx tauri build --target x86_64-unknown-linux-gnu --bundles appimage,deb
           APPIMAGE=$(find src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/appimage -maxdepth 1 -name "*.AppImage" | head -n 1)
+          DEB=$(find src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/deb -maxdepth 1 -name "*.deb" | head -n 1)
           test -n "$APPIMAGE"
+          test -n "$DEB"
+
+          cargo build --manifest-path src-tauri/Cargo.toml --release \
+            --target x86_64-unknown-linux-gnu \
+            --no-default-features --features cli-bins \
+            --bin parhelio-byoa-cli
+          CLI_BIN="src-tauri/target/x86_64-unknown-linux-gnu/release/parhelio-byoa-cli"
+          test -f "$CLI_BIN"
+
           rm -rf release-artifacts
           mkdir -p release-artifacts
-          OUT_NAME="Parhelio-Launcher-${VERSION}-linux-x64.AppImage"
-          cp "$APPIMAGE" "release-artifacts/${OUT_NAME}"
-          chmod +x "release-artifacts/${OUT_NAME}"
-          (cd release-artifacts && sha256sum "${OUT_NAME}" > "${OUT_NAME}.sha256")
-          ls -lh release-artifacts
-          cat "release-artifacts/${OUT_NAME}.sha256"
 
-      - name: Upload release artifacts
+          APPIMAGE_NAME="Parhelio-Launcher-${VERSION}-linux-x64.AppImage"
+          cp "$APPIMAGE" "release-artifacts/${APPIMAGE_NAME}"
+          chmod +x "release-artifacts/${APPIMAGE_NAME}"
+
+          DEB_NAME="Parhelio-Launcher-${VERSION}-linux-x64.deb"
+          cp "$DEB" "release-artifacts/${DEB_NAME}"
+
+          CLI_NAME="parhelio-byoa-cli-${VERSION}-linux-x64"
+          cp "$CLI_BIN" "release-artifacts/${CLI_NAME}"
+          chmod +x "release-artifacts/${CLI_NAME}"
+
+          ls -lh release-artifacts
+
+      - name: Upload platform artifacts
         uses: actions/upload-artifact@v4
         with:
           name: parhelio-launcher-${{ matrix.platform }}
           path: release-artifacts/*
+          if-no-files-found: error
+
+  checksums:
+    name: Generate SHA256SUMS.txt
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: parhelio-launcher-*
+          path: dist-release
+          merge-multiple: true
+
+      - name: Generate and verify SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist-release
+          LC_ALL=C sha256sum Parhelio-Launcher-* parhelio-byoa-cli-* > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload SHA256SUMS.txt
+        uses: actions/upload-artifact@v4
+        with:
+          name: parhelio-launcher-sha256sums
+          path: dist-release/SHA256SUMS.txt
           if-no-files-found: error

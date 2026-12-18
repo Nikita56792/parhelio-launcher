@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import bundled from "../public/launcher-catalog.json";
-import { validateCatalog } from "./shared/launcherCatalog";
+import { validateCatalog } from "../shared/launcherCatalog";
 import type { Catalog } from "./types";
 
 export const catalogRefreshMs = 5 * 60_000;
