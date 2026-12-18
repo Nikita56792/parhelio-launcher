@@ -78,7 +78,7 @@ interface CompletionModalState {
   canEject: boolean;
 }
 
-const APP_VERSION = "1.2.4";
+const APP_VERSION = "1.2.5";
 const bundledCovers = new Set(["minecraft", "buckshot", "slime", "acnh"]);
 
 function joinDisplayPath(base: string, suffix: string): string {
@@ -122,6 +122,18 @@ function progressPercent(progress: InstallProgress): number {
       100,
       Math.round((progress.extractCurrent / progress.extractTotal) * 100),
     );
+  }
+  if (progress.phase === "downloading") {
+    if (typeof progress.percent === "number" && Number.isFinite(progress.percent)) {
+      return Math.min(99, Math.max(0, Math.floor(progress.percent)));
+    }
+    if (progress.totalBytes > 0) {
+      return Math.min(
+        99,
+        Math.floor((progress.downloadedBytes / progress.totalBytes) * 100),
+      );
+    }
+    return 0;
   }
   if (progress.totalBytes > 0) {
     return Math.min(

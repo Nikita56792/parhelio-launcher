@@ -1,6 +1,6 @@
 [package]
 name = "parhelio-launcher"
-version = "1.2.4"
+version = "1.2.5"
 description = "Parhelio Launcher — быстрый загрузчик и установщик игр Wii U на SD-карту (macOS / Windows / Linux)"
 authors = ["Parhelio <help@parhelio.ru>"]
 edition = "2021"

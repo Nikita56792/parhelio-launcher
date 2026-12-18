@@ -102,6 +102,7 @@ export type InstallPhase =
 export interface InstallProgress {
   packageId: string;
   phase: InstallPhase;
+  percent?: number;
   mirrorId: string;
   mirrorName: string;
   downloadedBytes: number;

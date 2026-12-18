@@ -15,8 +15,9 @@ const NUM_STREAMS: usize = 8;
 const CHUNK_SIZE: u64 = 8 * 1024 * 1024; // 8 MiB
 const MIN_MULTISTREAM_SIZE: u64 = 16 * 1024 * 1024; // 16 MiB
 const WRITE_BUFFER_THRESHOLD: usize = 512 * 1024; // 512 KiB batch writes to avoid excessive spawn_blocking overhead
-const MAX_RETRIES_PER_CHUNK: usize = 6;
-const FAILOVER_AFTER_FAILURES: usize = 2;
+const MAX_RETRIES_PER_CHUNK: usize = 8;
+const FAILOVER_AFTER_CONSECUTIVE_FAILURES: usize = 3;
+const LOCAL_FAILURES_BEFORE_SWITCH: usize = 2;
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(120);
 const SPEED_WINDOW: Duration = Duration::from_millis(2500);
 
@@ -118,11 +119,13 @@ struct ProbeMeta {
 
 fn build_http_client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
+        .https_only(true)
+        .no_gzip()
         .pool_max_idle_per_host(NUM_STREAMS * 2)
         .connect_timeout(Duration::from_secs(10))
-        .read_timeout(Duration::from_secs(20))
+        .read_timeout(Duration::from_secs(12))
         .tcp_keepalive(Duration::from_secs(30))
-        .user_agent("ParhelioLauncher/1.0")
+        .user_agent("ParhelioLauncher/1.2.5")
         .build()
         .map_err(|e| format!("Не удалось инициализировать HTTP-клиент: {e}"))
 }
@@ -146,6 +149,7 @@ async fn probe_remote_file(
         // 1. Try HEAD first
         if let Ok(resp) = client
             .head(&url)
+            .header(reqwest::header::ACCEPT_ENCODING, "identity")
             .timeout(Duration::from_secs(8))
             .send()
             .await
@@ -218,23 +222,28 @@ async fn probe_via_range_get(
     let resp = client
         .get(url)
         .header(reqwest::header::RANGE, "bytes=0-0")
+        .header(reqwest::header::ACCEPT_ENCODING, "identity")
         .timeout(Duration::from_secs(8))
         .send()
         .await
         .ok()?;
 
     if resp.status() == reqwest::StatusCode::PARTIAL_CONTENT {
-        if let Some(total) = resp
+        if let Some(parsed) = resp
             .headers()
             .get(reqwest::header::CONTENT_RANGE)
             .and_then(|v| v.to_str().ok())
-            .and_then(parse_content_range_total)
+            .and_then(parse_content_range)
         {
-            return Some(ProbeMeta {
-                total_bytes: total,
-                supports_ranges: true,
-                mirror_idx,
-            });
+            if parsed.start == 0 {
+                if let Some(total) = parsed.total {
+                    return Some(ProbeMeta {
+                        total_bytes: total,
+                        supports_ranges: true,
+                        mirror_idx,
+                    });
+                }
+            }
         }
     } else if resp.status().is_success() {
         let total = resp
@@ -255,14 +264,127 @@ async fn probe_via_range_get(
     None
 }
 
-fn parse_content_range_total(header_val: &str) -> Option<u64> {
-    // Format: "bytes 0-0/1510059508"
-    let slash_pos = header_val.rfind('/')?;
-    let total_str = header_val[slash_pos + 1..].trim();
-    if total_str == "*" {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ContentRange {
+    start: u64,
+    end: u64,
+    total: Option<u64>,
+}
+
+fn parse_content_range(header_val: &str) -> Option<ContentRange> {
+    // Format: "bytes <start>-<end>/<total|*>"
+    let trimmed = header_val.trim();
+    let (unit, rest) = trimmed.split_once(char::is_whitespace)?;
+    if !unit.eq_ignore_ascii_case("bytes") {
         return None;
     }
-    total_str.parse::<u64>().ok()
+    let (range_part, total_part) = rest.trim_start().split_once('/')?;
+    let (start_str, end_str) = range_part.trim().split_once('-')?;
+    let start = start_str.trim().parse::<u64>().ok()?;
+    let end = end_str.trim().parse::<u64>().ok()?;
+    if end < start {
+        return None;
+    }
+    let total_str = total_part.trim();
+    let total = if total_str == "*" {
+        None
+    } else {
+        let t = total_str.parse::<u64>().ok()?;
+        if end >= t {
+            return None;
+        }
+        Some(t)
+    };
+    Some(ContentRange { start, end, total })
+}
+
+#[allow(dead_code)]
+fn parse_content_range_total(header_val: &str) -> Option<u64> {
+    parse_content_range(header_val)?.total
+}
+
+fn validate_range_response(
+    status: reqwest::StatusCode,
+    content_range: Option<&str>,
+    current_start: u64,
+) -> Result<(), String> {
+    if status == reqwest::StatusCode::PARTIAL_CONTENT {
+        let Some(raw) = content_range else {
+            return Err(format!(
+                "Missing Content-Range header on HTTP 206 (expected start {current_start})"
+            ));
+        };
+        let Some(parsed) = parse_content_range(raw) else {
+            return Err(format!("Invalid Content-Range header: {raw}"));
+        };
+        if parsed.start != current_start {
+            return Err(format!(
+                "Content-Range start mismatch: got {}, expected {current_start} ({raw})",
+                parsed.start
+            ));
+        }
+        Ok(())
+    } else if status == reqwest::StatusCode::OK {
+        if current_start == 0 {
+            Ok(())
+        } else {
+            Err(format!(
+                "Unexpected HTTP 200 OK for Range starting at {current_start}"
+            ))
+        }
+    } else {
+        Err(format!("HTTP {status}"))
+    }
+}
+
+fn compute_download_percent(downloaded: u64, total_bytes: u64) -> f64 {
+    if total_bytes == 0 {
+        return 0.0;
+    }
+    ((downloaded as f64 / total_bytes as f64) * 100.0).min(99.0)
+}
+
+fn record_mirror_success(consecutive_failures: &[AtomicUsize], mirror_idx: usize) {
+    if let Some(counter) = consecutive_failures.get(mirror_idx) {
+        counter.store(0, Ordering::Relaxed);
+    }
+}
+
+fn record_mirror_failure(
+    active_mirror_idx: &AtomicUsize,
+    consecutive_failures: &[AtomicUsize],
+    mirror_idx: usize,
+    local_failures_on_this_mirror: usize,
+    mirror_count: usize,
+) -> bool {
+    if mirror_count <= 1 {
+        if let Some(counter) = consecutive_failures.get(mirror_idx) {
+            counter.fetch_add(1, Ordering::Relaxed);
+        }
+        return false;
+    }
+
+    let global_consecutive = consecutive_failures
+        .get(mirror_idx)
+        .map(|counter| counter.fetch_add(1, Ordering::Relaxed) + 1)
+        .unwrap_or(0);
+
+    if global_consecutive >= FAILOVER_AFTER_CONSECUTIVE_FAILURES
+        || local_failures_on_this_mirror >= LOCAL_FAILURES_BEFORE_SWITCH
+    {
+        let next_idx = (mirror_idx + 1) % mirror_count;
+        if active_mirror_idx
+            .compare_exchange(mirror_idx, next_idx, Ordering::SeqCst, Ordering::Relaxed)
+            .is_ok()
+        {
+            for counter in consecutive_failures {
+                counter.store(0, Ordering::Relaxed);
+            }
+            return true;
+        }
+    }
+
+    false
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -388,11 +510,7 @@ pub async fn download_file(
                     None
                 };
 
-                let percent = if total_bytes > 0 {
-                    ((current as f64 / total_bytes as f64) * 100.0).min(100.0)
-                } else {
-                    0.0
-                };
+                let percent = compute_download_percent(current, total_bytes);
 
                 let m_idx = active_mirror_idx
                     .load(Ordering::Relaxed)
@@ -508,7 +626,8 @@ async fn download_multistream(
 
     let worker_count = NUM_STREAMS.min(chunks.len().max(1));
     let queue = Arc::new(Mutex::new(chunks));
-    let primary_failures = Arc::new(AtomicUsize::new(0));
+    let consecutive_failures: Arc<Vec<AtomicUsize>> =
+        Arc::new((0..mirrors.len()).map(|_| AtomicUsize::new(0)).collect());
     let fatal_error: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
     let abort_all = Arc::new(AtomicBool::new(false));
 
@@ -523,7 +642,7 @@ async fn download_multistream(
         let positioned_file = positioned_file.clone();
         let downloaded_bytes = Arc::clone(&downloaded_bytes);
         let active_streams = Arc::clone(&active_streams);
-        let primary_failures = Arc::clone(&primary_failures);
+        let consecutive_failures = Arc::clone(&consecutive_failures);
         let cancel_flag = Arc::clone(&cancel_flag);
         let abort_all = Arc::clone(&abort_all);
         let fatal_error = Arc::clone(&fatal_error);
@@ -549,7 +668,7 @@ async fn download_multistream(
                     &client,
                     &mirrors,
                     &active_mirror_idx,
-                    &primary_failures,
+                    &consecutive_failures,
                     &file_name,
                     chunk,
                     &positioned_file,
@@ -595,7 +714,7 @@ async fn download_chunk_with_failover(
     client: &reqwest::Client,
     mirrors: &[MirrorConfig],
     active_mirror_idx: &AtomicUsize,
-    primary_failures: &AtomicUsize,
+    consecutive_failures: &[AtomicUsize],
     file_name: &str,
     chunk: ChunkTask,
     positioned_file: &PositionedFile,
@@ -604,8 +723,11 @@ async fn download_chunk_with_failover(
     abort_all: &AtomicBool,
 ) -> Result<(), String> {
     let mut written_in_chunk: u64 = 0;
+    let mut buf_offset: u64 = chunk.start;
     let total_chunk_len = chunk.end - chunk.start + 1;
-    let mut local_failures_on_primary: usize = 0;
+    let mut override_mirror_idx: Option<usize> = None;
+    let mut last_mirror_idx: Option<usize> = None;
+    let mut local_failures_on_mirror: usize = 0;
     let mut last_err = String::from("Неизвестная ошибка загрузки фрагмента");
 
     for attempt in 0..MAX_RETRIES_PER_CHUNK {
@@ -617,13 +739,23 @@ async fn download_chunk_with_failover(
         }
 
         let current_start = chunk.start + written_in_chunk;
+        debug_assert_eq!(buf_offset, current_start);
+        buf_offset = current_start;
         if current_start > chunk.end {
             return Ok(());
         }
 
-        let mirror_idx = active_mirror_idx
-            .load(Ordering::Relaxed)
-            .min(mirrors.len().saturating_sub(1));
+        let mirror_idx = match override_mirror_idx {
+            Some(idx) => idx.min(mirrors.len().saturating_sub(1)),
+            None => active_mirror_idx
+                .load(Ordering::Relaxed)
+                .min(mirrors.len().saturating_sub(1)),
+        };
+        if last_mirror_idx != Some(mirror_idx) {
+            local_failures_on_mirror = 0;
+            last_mirror_idx = Some(mirror_idx);
+        }
+
         let mirror = &mirrors[mirror_idx];
         let url = build_release_url(&mirror.base_url, file_name);
         let range_header = format!("bytes={current_start}-{}", chunk.end);
@@ -631,6 +763,7 @@ async fn download_chunk_with_failover(
         let send_res = client
             .get(&url)
             .header(reqwest::header::RANGE, &range_header)
+            .header(reqwest::header::ACCEPT_ENCODING, "identity")
             .send()
             .await;
 
@@ -639,78 +772,101 @@ async fn download_chunk_with_failover(
         match send_res {
             Ok(resp) => {
                 let status = resp.status();
-                if status == reqwest::StatusCode::PARTIAL_CONTENT
-                    || (status.is_success() && current_start == 0)
-                {
-                    let mut stream = resp.bytes_stream();
-                    let mut write_buf: Vec<u8> =
-                        Vec::with_capacity(WRITE_BUFFER_THRESHOLD + 65_536);
-                    let mut buf_offset = current_start;
+                let content_range = resp
+                    .headers()
+                    .get(reqwest::header::CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok())
+                    .map(|s| s.to_string());
 
-                    while let Some(item) = stream.next().await {
-                        if cancel_flag.load(Ordering::Relaxed) {
-                            return Err("Установка отменена пользователем (cancelled)".to_string());
-                        }
-                        if abort_all.load(Ordering::Relaxed) {
-                            return Err("Загрузка прервана".to_string());
-                        }
+                match validate_range_response(status, content_range.as_deref(), current_start) {
+                    Ok(()) => {
+                        let mut stream = resp.bytes_stream();
+                        let mut write_buf: Vec<u8> =
+                            Vec::with_capacity(WRITE_BUFFER_THRESHOLD + 65_536);
 
-                        match item {
-                            Ok(bytes) => {
-                                if bytes.is_empty() {
-                                    continue;
+                        while let Some(item) = stream.next().await {
+                            if cancel_flag.load(Ordering::Relaxed) {
+                                return Err(
+                                    "Установка отменена пользователем (cancelled)".to_string()
+                                );
+                            }
+                            if abort_all.load(Ordering::Relaxed) {
+                                return Err("Загрузка прервана".to_string());
+                            }
+
+                            match item {
+                                Ok(bytes) => {
+                                    if bytes.is_empty() {
+                                        continue;
+                                    }
+                                    let received_in_chunk =
+                                        written_in_chunk + write_buf.len() as u64;
+                                    let remaining =
+                                        total_chunk_len.saturating_sub(received_in_chunk) as usize;
+                                    if remaining == 0 {
+                                        break;
+                                    }
+                                    let slice = if bytes.len() > remaining {
+                                        &bytes[..remaining]
+                                    } else {
+                                        &bytes[..]
+                                    };
+
+                                    write_buf.extend_from_slice(slice);
+
+                                    if write_buf.len() >= WRITE_BUFFER_THRESHOLD {
+                                        let flush_data = std::mem::replace(
+                                            &mut write_buf,
+                                            Vec::with_capacity(WRITE_BUFFER_THRESHOLD + 65_536),
+                                        );
+                                        let flush_len = flush_data.len() as u64;
+                                        positioned_file.write_all_at(buf_offset, flush_data).await?;
+                                        buf_offset += flush_len;
+                                        written_in_chunk += flush_len;
+                                        downloaded_bytes.fetch_add(flush_len, Ordering::Relaxed);
+                                    }
+
+                                    if written_in_chunk + write_buf.len() as u64 >= total_chunk_len
+                                    {
+                                        break;
+                                    }
                                 }
-                                let remaining =
-                                    total_chunk_len.saturating_sub(written_in_chunk) as usize;
-                                if remaining == 0 {
+                                Err(e) => {
+                                    // Flush complete received bytes so resume starts strictly after flushed offset.
+                                    if !write_buf.is_empty() {
+                                        let flush_data = std::mem::take(&mut write_buf);
+                                        let flush_len = flush_data.len() as u64;
+                                        positioned_file.write_all_at(buf_offset, flush_data).await?;
+                                        buf_offset += flush_len;
+                                        written_in_chunk += flush_len;
+                                        downloaded_bytes.fetch_add(flush_len, Ordering::Relaxed);
+                                    }
+                                    attempt_failed = Some(format!("Stream interrupted: {e}"));
                                     break;
                                 }
-                                let slice = if bytes.len() > remaining {
-                                    &bytes[..remaining]
-                                } else {
-                                    &bytes[..]
-                                };
-
-                                write_buf.extend_from_slice(slice);
-                                written_in_chunk += slice.len() as u64;
-                                downloaded_bytes.fetch_add(slice.len() as u64, Ordering::Relaxed);
-
-                                if write_buf.len() >= WRITE_BUFFER_THRESHOLD {
-                                    let flush_data = std::mem::replace(
-                                        &mut write_buf,
-                                        Vec::with_capacity(WRITE_BUFFER_THRESHOLD + 65_536),
-                                    );
-                                    let flush_len = flush_data.len() as u64;
-                                    positioned_file.write_all_at(buf_offset, flush_data).await?;
-                                    buf_offset += flush_len;
-                                }
-                            }
-                            Err(e) => {
-                                // Flush whatever complete bytes we already received so resume continues seamlessly
-                                if !write_buf.is_empty() {
-                                    let flush_data = std::mem::take(&mut write_buf);
-                                    let _ =
-                                        positioned_file.write_all_at(buf_offset, flush_data).await;
-                                }
-                                attempt_failed = Some(format!("Stream interrupted: {e}"));
-                                break;
                             }
                         }
-                    }
 
-                    if attempt_failed.is_none() {
-                        if !write_buf.is_empty() {
-                            positioned_file.write_all_at(buf_offset, write_buf).await?;
+                        if attempt_failed.is_none() {
+                            if !write_buf.is_empty() {
+                                let flush_len = write_buf.len() as u64;
+                                positioned_file.write_all_at(buf_offset, write_buf).await?;
+                                buf_offset += flush_len;
+                                written_in_chunk += flush_len;
+                                downloaded_bytes.fetch_add(flush_len, Ordering::Relaxed);
+                            }
+                            if written_in_chunk >= total_chunk_len {
+                                record_mirror_success(consecutive_failures, mirror_idx);
+                                return Ok(());
+                            }
+                            attempt_failed = Some(format!(
+                                "Incomplete chunk ({written_in_chunk}/{total_chunk_len} B)"
+                            ));
                         }
-                        if written_in_chunk >= total_chunk_len {
-                            return Ok(());
-                        }
-                        attempt_failed = Some(format!(
-                            "Incomplete chunk ({written_in_chunk}/{total_chunk_len} B)"
-                        ));
                     }
-                } else {
-                    attempt_failed = Some(format!("HTTP {status}"));
+                    Err(validation_err) => {
+                        attempt_failed = Some(validation_err);
+                    }
                 }
             }
             Err(e) => {
@@ -720,20 +876,22 @@ async fn download_chunk_with_failover(
 
         if let Some(err_msg) = attempt_failed {
             last_err = err_msg;
+            local_failures_on_mirror += 1;
 
-            // Automatic live failover after 2 failures on primary mirror
-            if mirror_idx == 0 && mirrors.len() > 1 {
-                local_failures_on_primary += 1;
-                let global_fails = primary_failures.fetch_add(1, Ordering::Relaxed) + 1;
-                if local_failures_on_primary >= FAILOVER_AFTER_FAILURES
-                    || global_fails >= FAILOVER_AFTER_FAILURES
-                {
-                    let _ = active_mirror_idx.compare_exchange(
-                        0,
-                        1,
-                        Ordering::SeqCst,
-                        Ordering::Relaxed,
-                    );
+            let rotated = record_mirror_failure(
+                active_mirror_idx,
+                consecutive_failures,
+                mirror_idx,
+                local_failures_on_mirror,
+                mirrors.len(),
+            );
+
+            if mirrors.len() > 1 {
+                if local_failures_on_mirror >= LOCAL_FAILURES_BEFORE_SWITCH {
+                    override_mirror_idx = Some((mirror_idx + 1) % mirrors.len());
+                    local_failures_on_mirror = 0;
+                } else if rotated {
+                    override_mirror_idx = None;
                 }
             }
 
@@ -783,7 +941,12 @@ async fn download_single_stream(
 
             downloaded_bytes.store(0, Ordering::Relaxed);
 
-            let resp = match client.get(&url).send().await {
+            let resp = match client
+                .get(&url)
+                .header(reqwest::header::ACCEPT_ENCODING, "identity")
+                .send()
+                .await
+            {
                 Ok(r) if r.status().is_success() => r,
                 Ok(r) => {
                     last_err = format!("HTTP {}", r.status());
@@ -818,7 +981,6 @@ async fn download_single_stream(
                 match item {
                     Ok(bytes) => {
                         write_buf.extend_from_slice(&bytes);
-                        downloaded_bytes.fetch_add(bytes.len() as u64, Ordering::Relaxed);
                         if write_buf.len() >= WRITE_BUFFER_THRESHOLD {
                             let flush_data = std::mem::replace(
                                 &mut write_buf,
@@ -827,6 +989,7 @@ async fn download_single_stream(
                             let len = flush_data.len() as u64;
                             positioned.write_all_at(offset, flush_data).await?;
                             offset += len;
+                            downloaded_bytes.fetch_add(len, Ordering::Relaxed);
                         }
                     }
                     Err(e) => {
@@ -846,6 +1009,7 @@ async fn download_single_stream(
                 let len = write_buf.len() as u64;
                 positioned.write_all_at(offset, write_buf).await?;
                 offset += len;
+                downloaded_bytes.fetch_add(len, Ordering::Relaxed);
             }
 
             positioned.sync_all().await?;
@@ -865,10 +1029,102 @@ mod tests {
     #[test]
     fn parses_content_range_header() {
         assert_eq!(
+            parse_content_range("bytes 0-15/100"),
+            Some(ContentRange {
+                start: 0,
+                end: 15,
+                total: Some(100),
+            })
+        );
+        assert_eq!(
             parse_content_range_total("bytes 0-0/1510059508"),
             Some(1510059508)
         );
         assert_eq!(parse_content_range_total("bytes 0-100/*"), None);
+        assert_eq!(parse_content_range("bytes 15-10/100"), None);
+        assert_eq!(parse_content_range("bytes 0-100/100"), None);
+        assert_eq!(parse_content_range("items 0-15/100"), None);
+        assert_eq!(parse_content_range("invalid"), None);
         assert_eq!(parse_content_range_total("invalid"), None);
+    }
+
+    #[test]
+    fn validates_range_response_headers_and_status() {
+        assert!(validate_range_response(
+            reqwest::StatusCode::PARTIAL_CONTENT,
+            Some("bytes 0-15/100"),
+            0
+        )
+        .is_ok());
+        assert!(validate_range_response(
+            reqwest::StatusCode::PARTIAL_CONTENT,
+            Some("bytes 16-31/100"),
+            16
+        )
+        .is_ok());
+        // Wrong Content-Range start must fail
+        assert!(validate_range_response(
+            reqwest::StatusCode::PARTIAL_CONTENT,
+            Some("bytes 0-15/100"),
+            16
+        )
+        .is_err());
+        // Missing Content-Range on 206 must fail
+        assert!(validate_range_response(reqwest::StatusCode::PARTIAL_CONTENT, None, 0).is_err());
+        // HTTP 200 OK allowed only at offset 0, rejected at offset > 0
+        assert!(validate_range_response(reqwest::StatusCode::OK, None, 0).is_ok());
+        assert!(validate_range_response(reqwest::StatusCode::OK, None, 1024).is_err());
+    }
+
+    #[test]
+    fn failover_rotates_bidirectionally_and_resets_counters() {
+        let active = AtomicUsize::new(0);
+        let failures = vec![AtomicUsize::new(0), AtomicUsize::new(0)];
+
+        // Mirror 0 -> 1 after 3 consecutive failures
+        assert!(!record_mirror_failure(&active, &failures, 0, 1, 2));
+        assert_eq!(active.load(Ordering::Relaxed), 0);
+        assert!(!record_mirror_failure(&active, &failures, 0, 1, 2));
+        assert_eq!(active.load(Ordering::Relaxed), 0);
+        assert!(record_mirror_failure(&active, &failures, 0, 1, 2));
+        assert_eq!(active.load(Ordering::Relaxed), 1);
+        assert_eq!(failures[0].load(Ordering::Relaxed), 0);
+        assert_eq!(failures[1].load(Ordering::Relaxed), 0);
+
+        // Mirror 1 -> 0 after 2 local failures on same chunk
+        assert!(!record_mirror_failure(&active, &failures, 1, 1, 2));
+        assert_eq!(active.load(Ordering::Relaxed), 1);
+        assert!(record_mirror_failure(&active, &failures, 1, 2, 2));
+        assert_eq!(active.load(Ordering::Relaxed), 0);
+        assert_eq!(failures[0].load(Ordering::Relaxed), 0);
+        assert_eq!(failures[1].load(Ordering::Relaxed), 0);
+    }
+
+    #[test]
+    fn consecutive_failure_counter_resets_on_success() {
+        let active = AtomicUsize::new(0);
+        let failures = vec![AtomicUsize::new(0), AtomicUsize::new(0)];
+
+        // Two sporadic failures separated by successful chunks must NOT rotate
+        assert!(!record_mirror_failure(&active, &failures, 0, 1, 2));
+        assert!(!record_mirror_failure(&active, &failures, 0, 1, 2));
+        assert_eq!(active.load(Ordering::Relaxed), 0);
+
+        record_mirror_success(&failures, 0);
+        assert_eq!(failures[0].load(Ordering::Relaxed), 0);
+
+        assert!(!record_mirror_failure(&active, &failures, 0, 1, 2));
+        assert!(!record_mirror_failure(&active, &failures, 0, 1, 2));
+        assert_eq!(active.load(Ordering::Relaxed), 0);
+    }
+
+    #[test]
+    fn download_percent_is_clamped_below_100_while_downloading() {
+        assert_eq!(compute_download_percent(0, 1000), 0.0);
+        assert_eq!(compute_download_percent(500, 1000), 50.0);
+        assert_eq!(compute_download_percent(990, 1000), 99.0);
+        assert_eq!(compute_download_percent(999, 1000), 99.0);
+        assert_eq!(compute_download_percent(1000, 1000), 99.0);
+        assert_eq!(compute_download_percent(100, 0), 0.0);
     }
 }

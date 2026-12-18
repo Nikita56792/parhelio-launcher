@@ -1,0 +1,143 @@
+name: Release Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: macos-arm64
+            target: aarch64-apple-darwin
+          - os: windows-latest
+            platform: windows-x64
+            target: x86_64-pc-windows-msvc
+          - os: ubuntu-22.04
+            platform: linux-x64
+            target: x86_64-unknown-linux-gnu
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Tauri Linux dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libssl-dev \
+            pkg-config \
+            patchelf \
+            file \
+            xdg-utils \
+            libfuse2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Resolve version
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Build macOS ARM64 DMG
+        if: matrix.platform == 'macos-arm64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx tauri build --target aarch64-apple-darwin --bundles app
+          APP_PATH="src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Parhelio Launcher.app"
+          test -d "$APP_PATH"
+          xattr -cr "$APP_PATH"
+          codesign --force --deep --sign - --identifier "ru.parhelio.launcher" "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+
+          rm -rf dmg-stage release-artifacts
+          mkdir -p dmg-stage release-artifacts
+          cp -R "$APP_PATH" "dmg-stage/Parhelio Launcher.app"
+          ln -s /Applications "dmg-stage/Applications"
+          OUT_NAME="Parhelio-Launcher-${VERSION}-macos-arm64.dmg"
+          hdiutil create -volname "Parhelio Launcher" -srcfolder dmg-stage -ov -format UDZO "release-artifacts/${OUT_NAME}"
+          (cd release-artifacts && shasum -a 256 "${OUT_NAME}" > "${OUT_NAME}.sha256")
+          ls -lh release-artifacts
+          cat "release-artifacts/${OUT_NAME}.sha256"
+
+      - name: Build Windows x64 NSIS Installer
+        if: matrix.platform == 'windows-x64'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          npx tauri build --target x86_64-pc-windows-msvc --bundles nsis
+          $nsisDir = "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis"
+          $exe = Get-ChildItem -Path $nsisDir -Filter "*.exe" | Select-Object -First 1
+          if (-not $exe) {
+            throw "NSIS installer not found in $nsisDir"
+          }
+          New-Item -ItemType Directory -Force -Path "release-artifacts" | Out-Null
+          $outName = "Parhelio-Launcher-$env:VERSION-windows-x64.exe"
+          $outPath = Join-Path "release-artifacts" $outName
+          Copy-Item -Path $exe.FullName -Destination $outPath -Force
+          $hash = (Get-FileHash -Path $outPath -Algorithm SHA256).Hash.ToLower()
+          [System.IO.File]::WriteAllText((Join-Path (Resolve-Path "release-artifacts") "$outName.sha256"), "$hash  $outName`n")
+          Get-ChildItem release-artifacts
+          Get-Content "$outPath.sha256"
+
+      - name: Build Linux x64 AppImage
+        if: matrix.platform == 'linux-x64'
+        shell: bash
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          NO_STRIP: "true"
+        run: |
+          set -euo pipefail
+          npx tauri build --target x86_64-unknown-linux-gnu --bundles appimage
+          APPIMAGE=$(find src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/appimage -maxdepth 1 -name "*.AppImage" | head -n 1)
+          test -n "$APPIMAGE"
+          rm -rf release-artifacts
+          mkdir -p release-artifacts
+          OUT_NAME="Parhelio-Launcher-${VERSION}-linux-x64.AppImage"
+          cp "$APPIMAGE" "release-artifacts/${OUT_NAME}"
+          chmod +x "release-artifacts/${OUT_NAME}"
+          (cd release-artifacts && sha256sum "${OUT_NAME}" > "${OUT_NAME}.sha256")
+          ls -lh release-artifacts
+          cat "release-artifacts/${OUT_NAME}.sha256"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: parhelio-launcher-${{ matrix.platform }}
+          path: release-artifacts/*
+          if-no-files-found: error

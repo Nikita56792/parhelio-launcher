@@ -69,7 +69,12 @@ async fn probe_single_mirror(client: &reqwest::Client, mirror: MirrorConfig) -> 
     let ping_url = format!("{base}{ping_path}");
 
     let ping_start = Instant::now();
-    let ping_result = client.get(&ping_url).timeout(PING_TIMEOUT).send().await;
+    let ping_result = client
+        .get(&ping_url)
+        .header(reqwest::header::ACCEPT_ENCODING, "identity")
+        .timeout(PING_TIMEOUT)
+        .send()
+        .await;
 
     let (reachable, latency_ms) = match ping_result {
         Ok(resp) if resp.status().is_success() => {
@@ -103,6 +108,7 @@ async fn probe_single_mirror(client: &reqwest::Client, mirror: MirrorConfig) -> 
         let req_result = client
             .get(&probe_url)
             .header(reqwest::header::RANGE, SPEED_PROBE_RANGE)
+            .header(reqwest::header::ACCEPT_ENCODING, "identity")
             .timeout(SPEED_PROBE_TIMEOUT)
             .send()
             .await;
@@ -139,8 +145,11 @@ async fn probe_single_mirror(client: &reqwest::Client, mirror: MirrorConfig) -> 
 pub async fn probe_all_mirrors() -> Vec<MirrorStatus> {
     let mirrors = default_mirrors();
     let client = match reqwest::Client::builder()
+        .https_only(true)
+        .no_gzip()
         .connect_timeout(Duration::from_millis(2000))
-        .user_agent("ParhelioLauncher/1.0")
+        .read_timeout(SPEED_PROBE_TIMEOUT)
+        .user_agent("ParhelioLauncher/1.2.5")
         .build()
     {
         Ok(c) => c,
@@ -273,6 +282,36 @@ mod tests {
 
         // Tie on speed -> lower latency wins
         statuses[0].speed_mbps = Some(140.0);
+        mark_recommended(&mut statuses);
+        assert!(statuses[0].recommended);
+        assert!(!statuses[1].recommended);
+    }
+
+    #[test]
+    fn measured_speed_outranks_stalled_probe_even_with_higher_ping() {
+        let mut statuses = vec![
+            MirrorStatus {
+                id: "ru".into(),
+                name: "RU".into(),
+                region: "RU".into(),
+                base_url: "https://parhelio-dl.s3.cloud.ru".into(),
+                reachable: true,
+                latency_ms: Some(40),
+                speed_mbps: Some(120.0),
+                recommended: false,
+            },
+            MirrorStatus {
+                id: "global".into(),
+                name: "Global".into(),
+                region: "Global".into(),
+                base_url: "https://dl.parhelio.ru".into(),
+                reachable: true,
+                latency_ms: Some(15),
+                speed_mbps: None,
+                recommended: false,
+            },
+        ];
+
         mark_recommended(&mut statuses);
         assert!(statuses[0].recommended);
         assert!(!statuses[1].recommended);
