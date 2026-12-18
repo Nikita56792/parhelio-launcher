@@ -25,8 +25,17 @@ Cross-platform desktop **Bring-Your-Own-Assets (BYOA)** Wii U port builder and S
 
 Prebuilt desktop installers (macOS `.dmg`, Windows `.exe`, Linux `.AppImage` & `.deb`) and `parhelio-byoa-cli` binaries with `SHA256SUMS.txt` are published on:
 
-- [GitHub Releases](https://github.com/Nikita56792/parhelio-launcher/releases)
-- [parhelio.ru/#launcher](https://parhelio.ru/#launcher) / [global.parhelio.ru/#launcher](https://global.parhelio.ru/#launcher)
+- **GitHub Releases (`v1.5.0`):** [github.com/Nikita56792/parhelio-launcher/releases/tag/v1.5.0](https://github.com/Nikita56792/parhelio-launcher/releases/tag/v1.5.0)
+- **Official mirrors:** [parhelio.ru/#launcher](https://parhelio.ru/#launcher) · [global.parhelio.ru/#launcher](https://global.parhelio.ru/#launcher)
+
+### Verified `v1.5.0` GUI Installers (`SHA-256`)
+
+| Platform | File | Size | SHA-256 |
+| :--- | :--- | :--- | :--- |
+| **macOS** (`arm64` `.dmg`) | `Parhelio-Launcher-1.5.0-macos-arm64.dmg` | `6.13 MiB` (`6,426,234 B`) | `f65de364c35cadc4cbdcedff62158efbd5ff2c1a4a370f49abd6d5eac76e73fe` |
+| **Windows** (`x64` NSIS `.exe`) | `Parhelio-Launcher-1.5.0-windows-x64.exe` | `4.97 MiB` (`5,210,278 B`) | `d60d19db47a7a65112cd6adc99a32fbbb7434c667b53c16a19ee749e19072393` |
+| **Linux** (`x64` `.AppImage`) | `Parhelio-Launcher-1.5.0-linux-x64.AppImage` | `81.39 MiB` (`85,342,712 B`) | `f4eb82f21e8ab7406433a49176d2b6cfa612abe44c8b3741cfc00f6b93aaec81` |
+| **Linux** (`x64` `.deb`) | `Parhelio-Launcher-1.5.0-linux-x64.deb` | `6.90 MiB` (`7,237,818 B`) | `f83d6278939acb92bcea2829a90b3e8cc09b6043d8d3d04f04da0b880e83db9d` |
 
 If you prefer a single-game standalone builder app instead of the unified launcher, see [Nikita56792/parhelio-builders](https://github.com/Nikita56792/parhelio-builders).
 
