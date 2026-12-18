@@ -21,9 +21,9 @@ Prebuilt binaries are published on [parhelio.ru/#launcher](https://parhelio.ru/#
 
 | Platform | File | Size | SHA-256 |
 | --- | --- | --- | --- |
-| macOS (Apple Silicon) | `Parhelio-Launcher-1.2.5-macos-arm64.dmg` | Pending build | Pending build |
-| Windows (x64) | `Parhelio-Launcher-1.2.5-windows-x64.exe` | Pending build | Pending build |
-| Linux (x64 AppImage) | `Parhelio-Launcher-1.2.5-linux-x64.AppImage` | Pending build | Pending build |
+| macOS (Apple Silicon) | `Parhelio-Launcher-1.2.5-macos-arm64.dmg` | `4.65 MB` (`4,876,958 B`) | `f08759e2ef7c208384aaad70e674675c6300bf5e8be83ab7521d8e3735fd545d` |
+| Windows (x64) | `Parhelio-Launcher-1.2.5-windows-x64.exe` | `3.72 MB` (`3,902,105 B`) | `9d6ed355e6fb37003442d1036bf77b90dc691f018bd2a777ed22a8389b97362b` |
+| Linux (x64 AppImage) | `Parhelio-Launcher-1.2.5-linux-x64.AppImage` | `79.8 MB` (`83,716,600 B`) | `3476a028f31fc63083ab8a24d52c4577018e369764c5726e83cf473e112493ff` |
 
 ## Building from Source
 
