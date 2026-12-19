@@ -30,14 +30,14 @@ Prebuilt desktop installers (macOS `.dmg`, Windows `.exe`, Linux `.AppImage` & `
 - **GitHub Releases (`v1.5.1`):** [github.com/Nikita56792/parhelio-launcher/releases/tag/v1.5.1](https://github.com/Nikita56792/parhelio-launcher/releases/tag/v1.5.1)
 - **Official mirrors:** [parhelio.ru/#launcher](https://parhelio.ru/#launcher) · [global.parhelio.ru/#launcher](https://global.parhelio.ru/#launcher)
 
-### `v1.5.1` GUI Installers (`SHA-256`)
+### Verified `v1.5.1` GUI Installers (`SHA-256`)
 
 | Platform | File | Size | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **macOS** (`arm64` `.dmg`) | `Parhelio-Launcher-1.5.1-macos-arm64.dmg` | Pending CI build | Published in `SHA256SUMS.txt` |
-| **Windows** (`x64` NSIS `.exe`) | `Parhelio-Launcher-1.5.1-windows-x64.exe` | Pending CI build | Published in `SHA256SUMS.txt` |
-| **Linux** (`x64` `.AppImage`) | `Parhelio-Launcher-1.5.1-linux-x64.AppImage` | Pending CI build | Published in `SHA256SUMS.txt` |
-| **Linux** (`x64` `.deb`) | `Parhelio-Launcher-1.5.1-linux-x64.deb` | Pending CI build | Published in `SHA256SUMS.txt` |
+| **macOS** (`arm64` `.dmg`) | `Parhelio-Launcher-1.5.1-macos-arm64.dmg` | `6.19 MiB` (`6,490,939 B`) | `5f36cf36451f3c3db49e8a5093edda82ec21a7b4c185bd7d564351d8832a355b` |
+| **Windows** (`x64` NSIS `.exe`) | `Parhelio-Launcher-1.5.1-windows-x64.exe` | `5.00 MiB` (`5,242,245 B`) | `0a84ec856a8bf0b8f5fba70aee4c5e38e5f5e29fe47bba5175b67628a7c8c429` |
+| **Linux** (`x64` `.AppImage`) | `Parhelio-Launcher-1.5.1-linux-x64.AppImage` | `81.40 MiB` (`85,359,096 B`) | `6dd32f155ff2f3e09e5f7015fa268438d62edec64f95e97b2550af3e9b21650f` |
+| **Linux** (`x64` `.deb`) | `Parhelio-Launcher-1.5.1-linux-x64.deb` | `6.94 MiB` (`7,275,320 B`) | `94008d3988ac04c3fee53d036b08275c46da84e928162eb246d02c977d4f8f54` |
 
 If you prefer a single-game standalone builder app instead of the unified launcher, see [Nikita56792/parhelio-builders](https://github.com/Nikita56792/parhelio-builders).
 
