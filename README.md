@@ -8,16 +8,25 @@ Cross-platform desktop **Bring-Your-Own-Assets (BYOA)** Wii U port builder and S
 - **GitHub Releases:** [Nikita56792/parhelio-launcher/releases](https://github.com/Nikita56792/parhelio-launcher/releases)
 - **Standalone per-game builders:** [Nikita56792/parhelio-builders](https://github.com/Nikita56792/parhelio-builders)
 
+## Supported Wii U Ports
+
+| Port | Source Repository | Gameplay Video |
+| :--- | :--- | :--- |
+| **Animal Crossing: New Horizons** (`Wave W.10.5-safe`) | [`acnh-wiiu-recomp`](https://github.com/Nikita56792/acnh-wiiu-recomp) | [YouTube](https://www.youtube.com/watch?v=qVywyFRl4sI) |
+| **Buckshot Roulette** (`Build 127 v55`, TV + GamePad 1v1) | [`buckshot-roulette-wiiu`](https://github.com/Nikita56792/buckshot-roulette-wiiu) | [YouTube](https://www.youtube.com/watch?v=1WbnEluv--U) |
+| **Slime Rancher** (`v45`, HD + GamePad Map) | [`slime-rancher-wiiu-port`](https://github.com/Nikita56792/slime-rancher-wiiu-port) | [YouTube](https://www.youtube.com/watch?v=jZNtVjceTlU) |
+| **Minecraft: Wii U Edition DualScreen** (`Update v688`) | [`minecraft-wiiu-dualscreen`](https://github.com/Nikita56792/minecraft-wiiu-dualscreen) | — |
+
 ## What's New in `v1.5.1`
 
 - **`v1.5.1` Hardening & Reliability:** Accurate 1x progress reporting with distinct write/verify pass labels, strict ACNH Fast Runtime Update checkpoint guards across kit/runtime upgrades, cached `ffmpeg`/`ffprobe` binary verification in builder kits, Wii U Common Key / `otp.bin` preflight guards before WUP packing, modal-local output target selection, and expanded headless `parhelio-byoa-cli` options.
 
 - **100% Bring-Your-Own-Assets (BYOA) Local Pipeline:** Legacy direct game-package downloaders (`downloader.rs`, `installer.rs`) and catalog package URLs (`"packages": []`) have been removed. All supported titles are built locally from your own retail files and streamed directly to a Wii U SD card or output folder.
 - **Keyless Local Builds for Buckshot Roulette & Slime Rancher:**
-  - **Buckshot Roulette (`Build 127 v55`):** Pure-Rust local conversion from your own PC copy (Steam / itch.io, SP or MP) into `.wuhb`, WUP, or unpacked format — **no Wii U Common Key or `otp.bin` required**.
-  - **Slime Rancher (`v45`):** Local HD + GamePad Map build from your own PC copy (Steam, GOG, or Epic) into installable WUP or unpacked format — **no Wii U Common Key or `otp.bin` required**.
-- **Minecraft: Wii U Edition DualScreen Co-op Patching (`Update v688`):** Patches your own retail Wii U Game + Update v688 copy locally into a DualScreen Co-op build (TV 1080p AMD CAS + GamePad 480p, scaled touch UI, split AX audio on Core 2) with `.wuhb`, WUP, or unpacked output.
-- **Animal Crossing: New Horizons Clean-Room Pipeline (`W.10.4-safe-nolog`):** Dedicated 3-step clean-room builder that ingests your own Nintendo Switch v1.0.0 copy (`.xci`, `.nsp`, `.nsz`, `.xcz`, `.nca`, unpacked folder, `.zip`, or `.7z`), downloads and verifies the clean-room runtime kit (`W.10.4-safe-nolog`), and produces an installable Wii U WUP or unpacked package.
+  - **Buckshot Roulette (`Build 127 v55`):** Pure-Rust local conversion from your own PC copy (Steam / itch.io, SP or MP) into `.wuhb`, WUP, or unpacked format — **no Wii U Common Key or `otp.bin` required** ([repo](https://github.com/Nikita56792/buckshot-roulette-wiiu) · [gameplay](https://www.youtube.com/watch?v=1WbnEluv--U)).
+  - **Slime Rancher (`v45`):** Local HD + GamePad Map build from your own PC copy (Steam, GOG, or Epic) into installable WUP or unpacked format — **no Wii U Common Key or `otp.bin` required** ([repo](https://github.com/Nikita56792/slime-rancher-wiiu-port) · [gameplay](https://www.youtube.com/watch?v=jZNtVjceTlU)).
+- **Minecraft: Wii U Edition DualScreen Co-op Patching (`Update v688`):** Patches your own retail Wii U Game + Update v688 copy locally into a DualScreen Co-op build (TV 1080p AMD CAS + GamePad 480p, scaled touch UI, split AX audio on Core 2) with `.wuhb`, WUP, or unpacked output ([repo](https://github.com/Nikita56792/minecraft-wiiu-dualscreen)).
+- **Animal Crossing: New Horizons Clean-Room Pipeline (`W.10.5-safe-nolog`):** Dedicated 3-step clean-room builder that ingests your own Nintendo Switch v1.0.0 copy (`.xci`, `.nsp`, `.nsz`, `.xcz`, `.nca`, unpacked folder, `.zip`, or `.7z`), downloads and verifies the clean-room runtime kit (`W.10.5-safe-nolog`), and produces an installable Wii U WUP or unpacked package ([repo](https://github.com/Nikita56792/acnh-wiiu-recomp) · [gameplay](https://www.youtube.com/watch?v=qVywyFRl4sI)).
 - **Merged `v1.2.5` HTTP & Mirror Failover Engine (`src-tauri/src/mirrors.rs`):** Retains and extends the hardened mirror stack for fetching clean-room patch packs (`.ppack`) and builder kits — bidirectional mirror failover between regional mirrors (`Cloud.ru` / `Cloudflare R2`), 512 KiB throughput + latency probing with `Accept-Encoding: identity`, strict HTTP `Content-Range` validation, SHA-256 verification, and mirror demotion on faults.
 - **SD Card Auto-Detection & Live Progress (`src-tauri/src/drives.rs`):** Automatically detects removable FAT32/exFAT volumes across macOS, Windows, and Linux, highlights likely Wii U SD cards (`wiiu/apps/`, `install/`), reports granular build/pack/write progress, blocks accidental window close during active writes, and supports safe drive ejection.
 - **Headless CLI & Standalone Builders:** Ships with pure-Rust CLI targets (`parhelio-byoa-cli`, `parhelio-minecraft-builder`, `parhelio-buckshot-builder`, `parhelio-slime-builder`, `acnh-wiiu-builder`) and standalone per-game Tauri configurations (also published individually in [Nikita56792/parhelio-builders](https://github.com/Nikita56792/parhelio-builders)).
