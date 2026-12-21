@@ -2,7 +2,7 @@
 
 Cross-platform desktop **Bring-Your-Own-Assets (BYOA)** Wii U port builder and SD card installer, built with **Rust**, **Tauri v2**, and **React 19 / TypeScript**.
 
-> **BYOA-Only Architecture:** Parhelio Launcher v1.5.1 contains **zero direct WUP or WUHB game downloads**. Every Wii U package is compiled locally on your computer from your own legally owned retail game copy using clean-room patch packs and open runtime builders.
+> **BYOA-Only Architecture:** Parhelio Launcher v1.5.2 contains **zero direct WUP or WUHB game downloads**. Every Wii U package is compiled locally on your computer from your own legally owned retail game copy using clean-room patch packs and open runtime builders.
 
 - **Landing page:** [parhelio.ru/#launcher](https://parhelio.ru/#launcher) · [global.parhelio.ru/#launcher](https://global.parhelio.ru/#launcher)
 - **GitHub Releases:** [Nikita56792/parhelio-launcher/releases](https://github.com/Nikita56792/parhelio-launcher/releases)
@@ -17,7 +17,9 @@ Cross-platform desktop **Bring-Your-Own-Assets (BYOA)** Wii U port builder and S
 | **Slime Rancher** (`v45`, HD + GamePad Map) | [`slime-rancher-wiiu-port`](https://github.com/Nikita56792/slime-rancher-wiiu-port) | [YouTube](https://www.youtube.com/watch?v=jZNtVjceTlU) |
 | **Minecraft: Wii U Edition DualScreen** (`Update v688`) | [`minecraft-wiiu-dualscreen`](https://github.com/Nikita56792/minecraft-wiiu-dualscreen) | — |
 
-## What's New in `v1.5.1`
+## What's New in `v1.5.2`
+
+- **`v1.5.2` Error 157-9999 Guard, FST Ordering & Uncached SD Verification:** Adds Cafe OS `meta/bootMovie.h264` validation (`<= 80 KiB`, SPS-first Annex-B NAL, zero AUD NALs) to prevent ACNH Error `157-9999` and lowers ACNH SD space requirements to `4 GiB` (`128 MiB` overwrite floor) for 8 GB SD cards; enforces canonical WUP FST ordering (`code`, `meta`, `content`; files before subdirectories); verifies every written WUP (`title.cert`/`title.tik`/`title.tmd`/FST/H0–H3 Merkle trees), `.wuhb`, and unpacked install via uncached storage read-back (`F_NOCACHE` / `POSIX_FADV_DONTNEED`) before atomic commit; automatically cleans macOS AppleDouble (`._*`) and `.DS_Store` metadata junk on external SD cards; adds Wii U key auto-discovery and expanded Buckshot Roulette embedded Godot 4 PCK detection.
 
 - **`v1.5.1` Hardening & Reliability:** Accurate 1x progress reporting with distinct write/verify pass labels, strict ACNH Fast Runtime Update checkpoint guards across kit/runtime upgrades, cached `ffmpeg`/`ffprobe` binary verification in builder kits, Wii U Common Key / `otp.bin` preflight guards before WUP packing, modal-local output target selection, and expanded headless `parhelio-byoa-cli` options.
 
@@ -36,17 +38,17 @@ Cross-platform desktop **Bring-Your-Own-Assets (BYOA)** Wii U port builder and S
 
 Prebuilt desktop installers (macOS `.dmg`, Windows `.exe`, Linux `.AppImage` & `.deb`) and `parhelio-byoa-cli` binaries with `SHA256SUMS.txt` are published on:
 
-- **GitHub Releases (`v1.5.1`):** [github.com/Nikita56792/parhelio-launcher/releases/tag/v1.5.1](https://github.com/Nikita56792/parhelio-launcher/releases/tag/v1.5.1)
+- **GitHub Releases (`v1.5.2`):** [github.com/Nikita56792/parhelio-launcher/releases/tag/v1.5.2](https://github.com/Nikita56792/parhelio-launcher/releases/tag/v1.5.2)
 - **Official mirrors:** [parhelio.ru/#launcher](https://parhelio.ru/#launcher) · [global.parhelio.ru/#launcher](https://global.parhelio.ru/#launcher)
 
-### Verified `v1.5.1` GUI Installers (`SHA-256`)
+### `v1.5.2` GUI Installers (`SHA-256`)
 
 | Platform | File | Size | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| **macOS** (`arm64` `.dmg`) | `Parhelio-Launcher-1.5.1-macos-arm64.dmg` | `6.19 MiB` (`6,490,939 B`) | `5f36cf36451f3c3db49e8a5093edda82ec21a7b4c185bd7d564351d8832a355b` |
-| **Windows** (`x64` NSIS `.exe`) | `Parhelio-Launcher-1.5.1-windows-x64.exe` | `5.00 MiB` (`5,242,245 B`) | `0a84ec856a8bf0b8f5fba70aee4c5e38e5f5e29fe47bba5175b67628a7c8c429` |
-| **Linux** (`x64` `.AppImage`) | `Parhelio-Launcher-1.5.1-linux-x64.AppImage` | `81.40 MiB` (`85,359,096 B`) | `6dd32f155ff2f3e09e5f7015fa268438d62edec64f95e97b2550af3e9b21650f` |
-| **Linux** (`x64` `.deb`) | `Parhelio-Launcher-1.5.1-linux-x64.deb` | `6.94 MiB` (`7,275,320 B`) | `94008d3988ac04c3fee53d036b08275c46da84e928162eb246d02c977d4f8f54` |
+| **macOS** (`arm64` `.dmg`) | `Parhelio-Launcher-1.5.2-macos-arm64.dmg` | Pending CI build | Published in `SHA256SUMS.txt` |
+| **Windows** (`x64` NSIS `.exe`) | `Parhelio-Launcher-1.5.2-windows-x64.exe` | Pending CI build | Published in `SHA256SUMS.txt` |
+| **Linux** (`x64` `.AppImage`) | `Parhelio-Launcher-1.5.2-linux-x64.AppImage` | Pending CI build | Published in `SHA256SUMS.txt` |
+| **Linux** (`x64` `.deb`) | `Parhelio-Launcher-1.5.2-linux-x64.deb` | Pending CI build | Published in `SHA256SUMS.txt` |
 
 If you prefer a single-game standalone builder app instead of the unified launcher, see [Nikita56792/parhelio-builders](https://github.com/Nikita56792/parhelio-builders).
 

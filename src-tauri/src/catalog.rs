@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use std::sync::{OnceLock, RwLock};
 use std::time::Duration;
 
-const EMBEDDED_CATALOG_JSON: &str = include_str!("../../../public/launcher-catalog.json");
+const EMBEDDED_CATALOG_JSON: &str = include_str!("../../public/launcher-catalog.json");
 
 const CATALOG_URLS: [&str; 2] = [
     "https://parhelio.ru/launcher-catalog.json",
@@ -494,7 +494,7 @@ mod tests {
             builder.kit_manifest_file_name,
             "acnh-builder-kit-manifest.json"
         );
-        assert!(builder.required_free_bytes >= 15 * 1024 * 1024 * 1024);
+        assert!(builder.required_free_bytes >= 4 * 1024 * 1024 * 1024);
         for fmt in ["xci", "nsp", "nsz", "xcz", "nca", "folder", "zip", "7z"] {
             assert!(
                 builder.accepted_inputs.iter().any(|x| x == fmt),
