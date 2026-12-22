@@ -3129,7 +3129,7 @@ mod tests {
             r#"{
                 "schemaVersion": 1,
                 "kitVersion": "1.3.0",
-                "runtimeVersion": "W.10.4-safe-nolog",
+                "runtimeVersion": "W.10.5",
                 "pipelineScript": "tools/packaging/acnh_build_pipeline.py",
                 "files": {}
             }"#,
@@ -3186,7 +3186,7 @@ mod tests {
             rt_dir.join(RUNTIME_MANIFEST_FILE),
             r#"{
                 "schemaVersion": 1,
-                "version": "W.10.4-safe-nolog",
+                "version": "W.10.5",
                 "titleId": "0005000021AC0001",
                 "files": {}
             }"#,
@@ -3195,10 +3195,10 @@ mod tests {
 
         let before_rt =
             read_cached_runtime_info(&rt_dir).expect("reads build_acnh_kit runtime_manifest");
-        assert_eq!(before_rt.runtime_version, "W.10.4-safe-nolog");
+        assert_eq!(before_rt.runtime_version, "W.10.5");
 
         let rt_art = KitArtifact {
-            file_name: "ACNH_WiiU_Runtime_W.10.4-safe-nolog.zip".into(),
+            file_name: "ACNH_WiiU_Runtime_W.10.5.zip".into(),
             sha256: "bbf4e234efc83b26990db60ebb5a9b634ec794d13759447a1d59f80d65da1a9d".into(),
             size_bytes: 4_298_178,
             url: None,
@@ -3206,7 +3206,7 @@ mod tests {
             available: true,
             includes: KitIncludes::default(),
         };
-        write_runtime_metadata(&rt_dir, "W.10.4-safe-nolog", &rt_art).unwrap();
+        write_runtime_metadata(&rt_dir, "W.10.5", &rt_art).unwrap();
 
         let merged_rt_raw = fs::read_to_string(rt_dir.join(RUNTIME_MANIFEST_FILE)).unwrap();
         let merged_rt_val: serde_json::Value = serde_json::from_str(&merged_rt_raw).unwrap();
@@ -3216,7 +3216,7 @@ mod tests {
         assert!(serde_json::from_str::<CachedRuntimeInfo>(&merged_rt_raw).is_ok());
 
         let after_rt = read_cached_runtime_info(&rt_dir).expect("reads merged runtime_manifest");
-        assert_eq!(after_rt.runtime_version, "W.10.4-safe-nolog");
+        assert_eq!(after_rt.runtime_version, "W.10.5");
         assert_eq!(after_rt.sha256, rt_art.sha256);
 
         // 3. Previously polluted files with colliding aliases recover with canonical precedence
@@ -3267,13 +3267,13 @@ mod tests {
         let manifest_json = r#"{
             "schemaVersion": 1,
             "kitVersion": "1.3.0",
-            "runtimeVersion": "W.10.4-safe-nolog",
+            "runtimeVersion": "W.10.5",
             "createdAt": "2026-12-17T08:14:37Z",
             "runtimePack": {
-                "fileName": "ACNH_WiiU_Runtime_W.10.4-safe-nolog.zip",
+                "fileName": "ACNH_WiiU_Runtime_W.10.5.zip",
                 "sizeBytes": 4298178,
                 "sha256": "bbf4e234efc83b26990db60ebb5a9b634ec794d13759447a1d59f80d65da1a9d",
-                "url": "https://dl.parhelio.ru/releases/ACNH_WiiU_Runtime_W.10.4-safe-nolog.zip"
+                "url": "https://dl.parhelio.ru/releases/ACNH_WiiU_Runtime_W.10.5.zip"
             },
             "kits": {
                 "macos-arm64": {
